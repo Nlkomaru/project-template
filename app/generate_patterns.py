@@ -436,7 +436,7 @@ def render_index_html(sha: str) -> str:
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..700&display=swap"
     />
     <style>
       :root {{
@@ -465,7 +465,7 @@ def render_index_html(sha: str) -> str:
         margin: 0;
         background: var(--bg-default);
         color: var(--fg-default);
-        font-family: "Nunito", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
       }}
 

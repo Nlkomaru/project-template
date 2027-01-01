@@ -199,15 +199,15 @@
 .docs-nav-list {
     display: flex;
     flex-direction: column;
-    gap: 4px;
     list-style: none;
     margin: 0;
     padding: 0;
 }
 
+/* Spacing between items is padding rather than a gap, so there is no dead zone between click targets */
 .docs-nav-link {
     display: block;
-    padding: 7px 14px;
+    padding: 9px 14px;
     border-radius: var(--pt-radii-md);
     corner-shape: squircle;
     font-size: 0.9rem;
@@ -265,7 +265,7 @@
     top: 0;
     right: 0;
     width: 36px;
-    height: 35px;
+    height: 39px;
     padding: 0;
     border: 0;
     border-radius: var(--pt-radii-md);
@@ -281,7 +281,7 @@
 
 .docs-nav-chevron {
     position: absolute;
-    top: 10px;
+    top: 12px;
     right: 12px;
     transition: rotate 200ms var(--pt-easings-settle);
 }
@@ -298,9 +298,7 @@
     border-left: 1px solid var(--pt-colors-border-rule);
     transition:
         grid-template-rows 240ms var(--pt-easings-settle),
-        margin-top 240ms var(--pt-easings-settle),
         visibility 240ms;
-    margin-top: 4px;
 }
 
 .docs-nav-children > .docs-nav-list {
@@ -310,7 +308,6 @@
 
 .docs-nav-children[inert] {
     grid-template-rows: 0fr;
-    margin-top: 0;
     visibility: hidden;
 }
 
@@ -1049,32 +1046,42 @@ html:has(.docs-modal[open]) {
     corner-shape: squircle;
 }
 
-/* ---- Page transitions ---- */
-/* The old page leaves quickly and the new one settles in, while the navigation stays put and its active item slides. */
-.docs-header {
-    view-transition-name: docs-header;
+/* Translucent red disappears on dark surfaces */
+.surface-secondary::selection,
+.surface-secondary *::selection,
+.docs-nav-link[data-active="true"]::selection {
+    background-color: var(--pt-colors-accent-default);
+    color: var(--pt-colors-fg-secondary);
 }
 
-.docs-nav {
-    view-transition-name: docs-nav;
+/* ---- Page transitions ---- */
+/* Links under a captured element ignore clicks until the transition ends. Only the active navigation item is captured,
+   and the page content fades in with a plain animation. */
+:root {
+    view-transition-name: none;
+}
+
+::view-transition {
+    pointer-events: none;
 }
 
 .docs-nav .docs-nav-link[data-active="true"] {
     view-transition-name: docs-nav-active;
 }
 
-::view-transition-old(root) {
-    animation-duration: 170ms;
-}
-
-::view-transition-new(root) {
-    animation-duration: 420ms;
-    animation-delay: 130ms;
-}
-
 ::view-transition-group(docs-nav-active) {
     animation-duration: 420ms;
     animation-timing-function: var(--pt-easings-settle);
+}
+
+.docs-enter {
+    animation: docs-enter 420ms ease backwards;
+}
+
+@keyframes docs-enter {
+    from {
+        opacity: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -72,11 +72,11 @@ export default defineConfig({
                         wash: { value: "oklch(0.5771 0.2152 27.33 / 0.06)" },
                     },
                     selection: {
-                        bg: { value: "oklch(0.6368 0.2078 25.33 / 0.16)" },
+                        bg: { value: "oklch(0.6368 0.2078 25.33 / 0.28)" },
                     },
                 },
                 fonts: {
-                    sans: { value: "'Nunito Variable', 'Zen Maru Gothic', system-ui, -apple-system, sans-serif" },
+                    sans: { value: "'Outfit Rounded', 'GenJyuuGothicLP', system-ui, -apple-system, sans-serif" },
                     mono: { value: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" },
                 },
                 easings: {

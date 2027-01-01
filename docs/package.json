@@ -14,8 +14,6 @@
         "deploy": "varlock run --path deploy -- cf deploy out --mode production"
     },
     "dependencies": {
-        "@fontsource-variable/nunito": "6.0.1",
-        "@fontsource/zen-maru-gothic": "6.0.1",
         "@tanstack/react-router": "1.172.1",
         "@tanstack/react-start": "1.170.3",
         "fumadocs-core": "17.0.7",

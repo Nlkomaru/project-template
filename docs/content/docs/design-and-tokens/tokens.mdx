@@ -26,17 +26,17 @@ description: Panda CSS の OKLCH トークン一覧とフォント構成
 | `accent.soft` | `--pt-colors-accent-soft` | `oklch(0.9705 0.0129 17.38)` | `#fef2f2` | 淡いアクセント背景 |
 | `focus.halo` | `--pt-colors-focus-halo` | `oklch(0.5771 0.2152 27.33 / 0.14)` | — | フォーカスリング外輪 |
 | `focus.wash` | `--pt-colors-focus-wash` | `oklch(0.5771 0.2152 27.33 / 0.06)` | — | フォーカス時リンク背景 |
-| `selection.bg` | `--pt-colors-selection-bg` | `oklch(0.6368 0.2078 25.33 / 0.16)` | — | テキスト選択背景 |
+| `selection.bg` | `--pt-colors-selection-bg` | `oklch(0.6368 0.2078 25.33 / 0.28)` | — | テキスト選択背景（反転サーフェスでは `accent.default`） |
 
 ## その他
 
 
 
-- `fonts.sans` (`--pt-fonts-sans`): `'Nunito Variable', 'Zen Maru Gothic', system-ui, -apple-system, sans-serif`
+- `fonts.sans` (`--pt-fonts-sans`): `'Outfit Rounded', 'GenJyuuGothicLP', system-ui, -apple-system, sans-serif`
 - `easings.settle` (`--pt-easings-settle`): `cubic-bezier(0.22, 0.9, 0.3, 1)`
 
 ## フォント構成
 
-- **欧文**: `Nunito`（可変フォント）
-- **和文**: `Zen Maru Gothic`（Medium / Bold）
-- どちらも線の端が丸く、欧文と和文の質感が揃う組み合わせです。Fontsource の npm パッケージを `docs/src/styles/fonts.css` で読み込み、ビルド成果物に同梱して配信します。ハッシュ付きの `/assets/*` は `docs/public/_headers` で 1 年 `immutable` に設定しています。
+- **欧文**: `Outfit Rounded`（Medium / Bold）。`Outfit` の角を丸めた自作の派生フォントで、`docs/src/assets/fonts/outfit-rounded/build.py` で生成します。
+- **和文**: `GenJyuuGothicLP`（源柔ゴシック、Medium / Bold）
+- どちらも線の端が丸く、欧文と和文の質感が揃う組み合わせです。`docs/src/assets/fonts/` のファイルを `docs/src/styles/fonts.css` で読み込み、ビルド成果物に同梱して配信します。ハッシュ付きの `/assets/*` は `docs/public/_headers` で 1 年 `immutable` に設定しています。

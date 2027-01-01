@@ -20,4 +20,4 @@ UI、ドキュメントレイアウト、コンポーネント、ビジュアル
 - 色・角丸・余白は Figma Variables で管理し、**`Light` モード単一**（ダークモード禁止）で `docs/panda.config.ts` と同期させる。
 - フレーム名は `<Screen> / <Width or State>` の形式にする（例: `Docs / Desktop (1440px)`、`Foundations / Tokens & Components`）。
 - ラスタースクリーンショットの貼り付けで済ませず、Auto Layout と変数バインドを用いた編集可能なレイヤーで構成する。
-- フォントは実装と同じ `Nunito` / `Zen Maru Gothic` を使う。派生先で Figma に無いフォントを採用する場合は、代替フォントと本番指定フォントの対応を Foundations 内に明記する。
+- 実装の `Outfit Rounded` / `GenJyuuGothicLP` は Figma に無いため、`Outfit` / `Zen Maru Gothic` で代用する。派生先で Figma に無いフォントを採用する場合は、代替フォントと本番指定フォントの対応を Foundations 内に明記する。

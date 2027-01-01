@@ -18,7 +18,7 @@
 
 ## 装飾の抑制（Editorial Restraint）
 
-- 情報を持たないピルタグ、ALL-CAPS の eyebrow ラベル、順序でない番号（`01 / 02 / 03`）、ナビゲーションの装飾アイコン、中黒（`·`）で連結したメタ文字列、枠付きインラインコード（`border` あり）を追加しない。
+- 情報を持たないピルタグ、ALL-CAPS の eyebrow ラベル、順序でない番号（`01 / 02 / 03`）、ナビゲーションの装飾アイコン（ページタイトルや見出しに書く絵文字は可）、中黒（`·`）で連結したメタ文字列、枠付きインラインコード（`border` あり）を追加しない。
 - 余白・タイポグラフィ・下線スイープで階層を示し、反転サーフェス（`bg.secondary` `#141924`）はアクティブナビ項目や重要な注意喚起に限定する。
 
 ## OKLCH デザイントークン
@@ -47,8 +47,10 @@
 
 ## フォント
 
-- 欧文: `Nunito`、和文: `Zen Maru Gothic`（Medium / Bold）
-- Fontsource の npm パッケージを `docs/src/styles/fonts.css` で読み込んで同梱する。外部のフォント CDN は使わない。
+- 欧文: `Outfit Rounded`、和文: `GenJyuuGothicLP`（ともに Medium / Bold）
+- `docs/src/assets/fonts/` のファイルを `docs/src/styles/fonts.css` で読み込んで同梱する。`LICENSE.txt` を消さない。
+- `Outfit Rounded` は `outfit-rounded/build.py` の生成物なので、直接編集せずスクリプトを直して再生成する。
+- 外部のフォント CDN は使わない。
 
 ## モーション・装飾
 
@@ -59,7 +61,8 @@
 ### ページ遷移 (View Transitions)
 
 - `docs/src/router.tsx` の `defaultViewTransition` で、パスが変わる遷移だけに適用する（ページ内の見出し移動には適用しない）。
-- タイミングは `blog.nikomaru.dev` に合わせる（旧画面 170ms、新画面 420ms・遅延 130ms）。サイドバーは固定し、アクティブ項目だけを移動させる。
+- View Transition で撮影するのはサイドバーのアクティブ項目だけにする。`root` やサイドバー全体を撮影すると、アニメーション中にリンクを押せなくなる。
+- 本文は `.docs-enter`（420ms）でフェードインさせる。初回表示では動かさない。
 
 ### サイドバーの構成
 

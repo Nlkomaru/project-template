@@ -36,11 +36,11 @@ function TocList({ items }: { items: TOCItemType[] }) {
     );
 }
 
-export function DesktopToc({ items }: { items: TOCItemType[] }) {
+export function DesktopToc({ items, className }: { items: TOCItemType[]; className: string }) {
     if (items.length === 0) return null;
 
     return (
-        <aside className="docs-toc-desktop" aria-label="目次">
+        <aside className={`docs-toc-desktop${className}`} aria-label="目次">
             <p className="docs-toc-label">目次</p>
             <TocList items={items} />
         </aside>

@@ -13,6 +13,7 @@ const ignorePatterns = [
     "**/out/**",
     "**/dist/**",
     "**/public/**",
+    "**/assets/fonts/**",
     "**/.source/**",
     "**/.tanstack/**",
     "**/styled-system/**",

@@ -1,6 +1,6 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
 import { AnchorProvider } from "fumadocs-core/toc";
-import { Suspense, use } from "react";
+import { Suspense, use, useState } from "react";
 
 import { useMDXComponents } from "@/components/mdx";
 import { DesktopToc, MobileToc } from "@/components/toc";
@@ -30,6 +30,9 @@ export const Route = createFileRoute("/_docs/$")({
 });
 
 function Content({ info }: { info: DocsIndexPage }) {
+    // Captured on mount: false for the server-rendered first page, true for every page navigated to.
+    const [entered] = useState(useHydrated());
+    const enterClass = entered ? " docs-enter" : "";
     const page = docs.getPage(info.path);
     if (!page) throw new Error(`unknown page: ${info.path}`);
 
@@ -38,7 +41,7 @@ function Content({ info }: { info: DocsIndexPage }) {
 
     return (
         <AnchorProvider toc={toc}>
-            <main className="docs-main">
+            <main className={`docs-main${enterClass}`}>
                 <article>
                     <header className="docs-article-header">
                         <h1 className="docs-title">{page.title}</h1>
@@ -70,7 +73,7 @@ function Content({ info }: { info: DocsIndexPage }) {
                 </article>
             </main>
 
-            <DesktopToc items={toc} />
+            <DesktopToc items={toc} className={enterClass} />
         </AnchorProvider>
     );
 }
@@ -80,7 +83,7 @@ function Page() {
 
     return (
         <Suspense>
-            <Content info={info} />
+            <Content key={info.url} info={info} />
         </Suspense>
     );
 }
