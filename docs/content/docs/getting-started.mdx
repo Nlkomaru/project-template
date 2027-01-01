@@ -1,0 +1,95 @@
+---
+title: はじめに
+description: テンプレートのリネーム手順、app/ の差し替え、ローカルコマンド、Cloudflare Workers 初回デプロイ
+---
+
+このページでは、`project-template` から新しいリポジトリを立ち上げ、ローカル検証と初回デプロイを完了させるまでの手順をまとめます。
+
+## リネームチェックリスト
+
+テンプレートを作成したら、最初に次の箇所を新しいプロジェクト名・リポジトリ名に更新します。
+
+1. `docs/cloudflare.config.ts`: `worker.name` を新しい Worker 名（例: `<repo>-docs`）に変更
+2. `docs/package.json`: `"name"` を `<repo>-docs` に変更
+3. `docs/src/lib/shared.ts`: `appName` と `gitConfig`（`user` / `repo`）を更新
+4. `docs/src/routes/__root.tsx`: `meta` の `description` をプロジェクトの説明に更新
+5. `.agents/rules/00_project.md`: Repository、Docs Cloudflare Worker、CI Preview Base URL、Figma URL を更新
+6. `README.md`: タイトル、概要、Figma リンク、セットアップ手順を更新
+7. `app/pyproject.toml`: デモを残す場合は `name` を変更（不要なら `app/` ごと置き換え）
+
+## `app/` の差し替え
+
+初期状態の `app/` には、CI プレビュー配信の疎通を確認するための軽量な Python 幾何パターン生成スクリプト（`spirograph_lattice.png` / `phyllotaxis_constellation.png` / `index.html`）が入っています。
+
+実プロジェクトでは `app/` をそのまま対象スタック（Web、Tauri、Python、Rust、Go など）に置き換えてください。
+
+### Unity プロジェクトの場合
+
+Unity はリポジトリルート直下に `Assets/` や `Packages/` が必要な構成になるケースがあります。その場合は次のように配置します。
+
+- `docs/` を `~docs/` にリネームし、Unity が TypeScript / MDX / `node_modules` をアセットとして読み込まないようにする
+- ワークフロー（`.github/workflows/`）と `Taskfile.yml` 内の `docs` パスを `~docs` に合わせて更新する
+- `docs` 側の設定ファイル（`cloudflare.config.ts` や `package.json`）自体はそのまま維持できる
+
+## ローカルコマンド
+
+リポジトリルートで `task`、または各サブディレクトリで `pnpm` / `uv` を直接実行できます。
+
+### Taskfile を使う場合
+
+```bash
+# 利用可能なタスク一覧
+task
+
+# ドキュメントのローカル開発サーバー
+task docs
+
+# ドキュメントの静的ビルド・チェック
+task docs:build
+task docs:check
+
+# サンプルアプリのテスト・プレビュー画像生成
+task app:test
+task app:preview
+
+# 全体チェック
+task check
+```
+
+### 個別に実行する場合
+
+```bash
+# docs/
+pnpm --dir docs install
+pnpm --dir docs run dev
+pnpm --dir docs run check:ci
+pnpm --dir docs run typecheck
+pnpm --dir docs run build
+
+# app/
+uv run --project app --frozen pytest app/test_generate_patterns.py
+uv run --project app --frozen python app/generate_patterns.py --out-dir preview-artifacts --sha local
+```
+
+## Cloudflare Workers の初回デプロイ
+
+PR プレビューで使用する `cf workers versions create` は、**対象の Worker が Cloudflare 上にすでに存在していること**を前提としています。新規プロジェクトで最初の PR を作る前に、必ずローカルから CLI で初回デプロイを実行してください。
+
+```bash
+# 1. docs/ の静的出力をビルド
+pnpm --dir docs run build
+
+# 2. deploy/.env.schema に沿って varlock 経由で初回デプロイ
+pnpm --dir docs run deploy
+
+# または cf CLI を直接実行（varlock を使わずに環境変数を渡す場合）
+pnpm --dir docs exec cf deploy out --mode production
+```
+
+`cf` CLI が未インストールの環境で単発実行する場合は `pnpx cf`（`pnpm dlx cf`）を使用します。`wrangler` は使用しません。
+
+<div className="surface-secondary my-6">
+    <strong>重要:</strong> Worker がまだ存在しないために PR の <code>preview</code> チェックが失敗した場合は、PR をマージして初回デプロイしようとせず、先にローカルから <code>cf deploy</code> / <code>pnpm --dir docs run deploy</code> で Worker を作成し、PR プレビューを再実行して通過を確認してからマージしてください。
+</div>
+
+詳しくは [CI とプレビュー](/ci-and-preview/) も参照してください。

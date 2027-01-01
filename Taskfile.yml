@@ -1,0 +1,53 @@
+# https://taskfile.dev
+
+version: '3'
+
+tasks:
+  default:
+    cmds:
+      - task --list
+    silent: true
+
+  docs:
+    desc: Start docs dev server
+    dir: docs
+    cmds:
+      - pnpm run dev
+
+  docs:build:
+    desc: Build docs site
+    dir: docs
+    cmds:
+      - pnpm run build
+
+  docs:check:
+    desc: Run docs lint, typecheck, build, and Cloudflare dry-run deploy
+    dir: docs
+    cmds:
+      - pnpm run check:ci
+      - pnpm run typecheck
+      - pnpm run build
+      - pnpm exec cf deploy out --mode production --dry-run
+
+  docs:deploy:
+    desc: Build and deploy docs site to Cloudflare Workers
+    dir: docs
+    cmds:
+      - pnpm run build
+      - pnpm run deploy
+
+  app:test:
+    desc: Run app test suite
+    cmds:
+      - uv run --project app --frozen pytest app/test_generate_patterns.py
+
+  app:preview:
+    desc: Generate app preview artifacts
+    cmds:
+      - uv run --project app --frozen python app/generate_patterns.py --out-dir preview-artifacts --sha local
+
+  check:
+    desc: Run all local checks (docs and app)
+    cmds:
+      - task: docs:check
+      - task: app:test

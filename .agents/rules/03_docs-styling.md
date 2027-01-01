@@ -1,0 +1,65 @@
+# Docs Styling Rules
+
+## 技術スタック
+
+`docs/` は以下の構成で構築する。
+
+- `TanStack Start`
+- ヘッドレス `fumadocs-core` / `fumadocs-mdx`（MDX ビルド・Shiki・ページツリー・TOC・静的検索のみ利用し、`fumadocs-ui` は使わない）
+- `Vite-Plus`（ビルド / Lint / Format）
+- `Panda CSS`（`preflight: true`、プレフィックス `pt`、Tailwind CSS は使わない）
+
+## テーマ方針
+
+- **ライトテーマ専用**とする。ダークテーマの実装・追加は禁止。
+  - `.dark` CSS ルールを書かない（ビルド出力 CSS にも含めない）。
+  - テーマプロバイダや切り替え UI を置かない。
+  - `docs/panda.config.ts` の `globalCss` で `html { color-scheme: light; }` を指定する。
+
+## 装飾の抑制（Editorial Restraint）
+
+- 情報を持たないピルタグ、ALL-CAPS の eyebrow ラベル、順序でない番号（`01 / 02 / 03`）、ナビゲーションの装飾アイコン、中黒（`·`）で連結したメタ文字列、枠付きインラインコード（`border` あり）を追加しない。
+- 余白・タイポグラフィ・下線スイープで階層を示し、反転サーフェス（`bg.secondary` `#141924`）はアクティブナビ項目や重要な注意喚起に限定する。
+
+## OKLCH デザイントークン
+
+トークンの正本は `docs/panda.config.ts` とし、Figma の `Light` モード変数と同期する。
+
+| Token | OKLCH | Hex |
+| --- | --- | --- |
+| `bg.default` | `oklch(1 0 0)` | `#ffffff` |
+| `bg.secondary` | `oklch(0.2137 0.0231 265.53)` | `#141924` |
+| `bg.secondaryHover` | `oklch(0.2659 0.0335 266.89)` | `#1e2536` |
+| `bg.plate` | `oklch(0.9876 0.0017 247.84)` | `#fafbfc` |
+| `bg.wash` | `oklch(0.9662 0.0034 247.86)` | `#f2f4f6` |
+| `fg.default` | `oklch(0 0 0)` | `#000000` |
+| `fg.secondary` | `oklch(1 0 0)` | `#ffffff` |
+| `fg.sub` | `oklch(0.531 0.0205 253.45)` | `#646d78` |
+| `fg.faint` | `oklch(0.7863 0.012 252.11)` | `#b4bac1` |
+| `border.rule` | `oklch(0.9447 0.0052 247.88)` | `#eaedf0` |
+| `border.underline` | `oklch(0.8806 0.0081 253.86)` | `#d4d8dd` |
+| `accent.default` | `oklch(0.5771 0.2152 27.33)` | `#dc2626` |
+| `accent.bright` | `oklch(0.6368 0.2078 25.33)` | `#ef4444` |
+| `accent.deep` | `oklch(0.4421 0.1629 27.12)` | `#991919` |
+| `accent.soft` | `oklch(0.9705 0.0129 17.38)` | `#fef2f2` |
+
+## フォント
+
+- 欧文: `Chillax`（Fontshare CDN から読み込み）
+- 和文: `GenJyuuGothicLP`（`docs/public/fonts/genjyuu-gothic-lp/` にセルフホスト配置、`LICENSE.txt` と `docs/public/_headers` のキャッシュ設定を維持する）
+
+## モーション・装飾
+
+- 本文リンクには `blog.nikomaru.dev` 着想の下線スイープアニメーションを適用する（イージング: `cubic-bezier(0.22, 0.9, 0.3, 1)`）。
+- すべてのアニメーションで `@media (prefers-reduced-motion: reduce)` を尊重する。
+- 引用（`「 」` コーナー括弧）、区切り線（中央 `＊` 装飾）、コードブロック（`border.rule` の 1px 枠）の編集デザインを維持する。
+
+### Smooth Scroll (`lenis`)
+
+- `docs/src/components/smooth-scroll.tsx` で `lenis` を有効化する。
+- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、サイドバー・TOC・検索ダイアログ・`<pre>` などの内部スクロール領域は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
+
+### 角丸 (`corner-shape: squircle`)
+
+- カード・ボタン・ナビ項目・コードブロック・ダイアログ・`.surface-secondary` 等の矩形 UI には `corner-shape: squircle` を適用する（未対応ブラウザは `border-radius` にフォールバックする）。
+- 真円要素（`border-radius: 50%`・ドット・ステップの丸バッジ等）には適用しない。

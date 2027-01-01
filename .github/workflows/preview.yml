@@ -1,0 +1,194 @@
+name: Preview
+
+on:
+  pull_request:
+  # Populate app preview cache on main so PRs without app/** changes reuse it.
+  push:
+    branches: [main]
+    paths: ["app/**"]
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  CF_SEND_TELEMETRY: "false"
+  VARLOCK_TELEMETRY_DISABLED: "1"
+  AWS_EC2_METADATA_DISABLED: "true"
+
+jobs:
+  preview-docs:
+    if: >-
+      github.actor != 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: docs
+    outputs:
+      latest_url: ${{ steps.upload.outputs.latest_url }}
+      commit_url: ${{ steps.upload.outputs.commit_url }}
+      version_id: ${{ steps.upload.outputs.version_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
+        with:
+          working-directory: docs
+          node-version-file: .node-version
+          cache: true
+          run-install: |
+            args: ["--frozen-lockfile"]
+
+      - name: Build
+        run: pnpm run build
+
+      # Update `project` when instantiating this template for a new repository.
+      - name: Load Cloudflare preview secrets
+        uses: nlkomaru/secret-manager@v2
+        with:
+          project: project-template
+          env: preview
+          shared-keys: |
+            CLOUDFLARE_ACCOUNT_ID
+            CLOUDFLARE_API_TOKEN
+
+      - name: Upload Worker preview version
+        id: upload
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          export WRANGLER_OUTPUT_FILE_PATH="$RUNNER_TEMP/upload.ndjson"
+          pnpm exec varlock run --path deploy -- cf workers versions create out \
+            --mode production \
+            --preview-alias "pr-${PR_NUMBER}" \
+            --tag "pr-${PR_NUMBER}" \
+            --message "PR #${PR_NUMBER} (${HEAD_SHA::8})"
+          result="$(jq -c 'select(.type == "version-upload")' "$WRANGLER_OUTPUT_FILE_PATH" | tail -n 1)"
+          {
+            echo "latest_url=$(jq -r '.preview_alias_url // empty' <<<"$result")"
+            echo "commit_url=$(jq -r '.version_url // .preview_url // empty' <<<"$result")"
+            echo "version_id=$(jq -r '.version_id // empty' <<<"$result")"
+          } >> "$GITHUB_OUTPUT"
+
+  preview-app:
+    runs-on: ubuntu-latest
+    outputs:
+      gallery_url: ${{ steps.upload-r2.outputs.gallery_url }}
+      spirograph_url: ${{ steps.upload-r2.outputs.spirograph_url }}
+      phyllotaxis_url: ${{ steps.upload-r2.outputs.phyllotaxis_url }}
+      run_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # Rendered images depend only on app/**; other PRs reuse the cached output.
+      - name: Cache rendered previews
+        id: render-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: preview-artifacts
+          key: app-previews-${{ hashFiles('app/**') }}
+
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        if: steps.render-cache.outputs.cache-hit != 'true'
+
+      - name: Render app previews
+        if: steps.render-cache.outputs.cache-hit != 'true'
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          short_sha="${HEAD_SHA:0:7}"
+          uv run --project app --frozen python app/generate_patterns.py --out-dir preview-artifacts --sha "${short_sha}"
+
+      - name: Upload preview artifacts
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-artifacts
+          path: preview-artifacts
+          if-no-files-found: error
+
+      # Update `project` when instantiating this template for a new repository.
+      - name: Load R2 preview secrets
+        if: >-
+          github.actor != 'dependabot[bot]'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        uses: nlkomaru/secret-manager@v2
+        with:
+          project: project-template
+          env: preview
+          shared-keys: |
+            NIKO_CI_AWS_ACCESS_KEY_ID
+            NIKO_CI_AWS_SECRET_ACCESS_KEY
+            NIKO_CI_AWS_REGION
+            NIKO_CI_BUCKET_NAME
+            NIKO_CI_S3_URL
+
+      - uses: voidzero-dev/setup-vp@4cbb64a53e7dfdd97c7d96a8ba859a70b38ed060 # v1.23.3
+        if: >-
+          github.actor != 'dependabot[bot]'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          node-version-file: docs/.node-version
+          cache: false
+
+      - name: Upload preview artifacts to ci.nikomaru.dev
+        id: upload-r2
+        if: >-
+          github.actor != 'dependabot[bot]'
+          && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          short_sha="${HEAD_SHA:0:7}"
+          project_slug="${GITHUB_REPOSITORY#*/}"
+          base_url="https://ci.nikomaru.dev/${project_slug}/${short_sha}"
+          pnpm dlx varlock@1.26.0 run --path .github/env/ci-preview -- \
+            bash .github/scripts/upload-ci-preview.sh preview-artifacts "$project_slug" "$short_sha"
+          {
+            echo "gallery_url=${base_url}/"
+            echo "spirograph_url=${base_url}/spirograph_lattice.png"
+            echo "phyllotaxis_url=${base_url}/phyllotaxis_constellation.png"
+          } >> "$GITHUB_OUTPUT"
+
+  comment:
+    needs: [preview-docs, preview-app]
+    if: >-
+      always()
+      && github.actor != 'dependabot[bot]'
+      && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+      LATEST_URL: ${{ needs.preview-docs.outputs.latest_url }}
+      COMMIT_URL: ${{ needs.preview-docs.outputs.commit_url }}
+      VERSION_ID: ${{ needs.preview-docs.outputs.version_id }}
+      GALLERY_URL: ${{ needs.preview-app.outputs.gallery_url }}
+      SPIROGRAPH_URL: ${{ needs.preview-app.outputs.spirograph_url }}
+      PHYLLOTAXIS_URL: ${{ needs.preview-app.outputs.phyllotaxis_url }}
+      RUN_URL: ${{ needs.preview-app.outputs.run_url }}
+    steps:
+      - name: Post PR preview comment
+        run: |
+          {
+            printf '### Preview\n\n'
+            [ -n "$LATEST_URL" ] && printf -- '- Docs: %s\n' "$LATEST_URL"
+            [ -n "$COMMIT_URL" ] && printf -- '- Version URL: %s\n' "$COMMIT_URL"
+            [ -z "$LATEST_URL" ] && [ -z "$COMMIT_URL" ] && [ -n "$VERSION_ID" ] && printf -- '- Version ID: `%s` (preview URL appears after `previewUrls: true` is deployed)\n' "$VERSION_ID"
+            [ -n "$GALLERY_URL" ] && printf -- '- Gallery (`ci.nikomaru.dev`): %s\n' "$GALLERY_URL"
+            printf -- '- Artifacts: [preview-artifacts](%s)\n\n' "$RUN_URL"
+            if [ -n "$SPIROGRAPH_URL" ]; then
+              printf '#### Spirograph Lattice\n\n![Spirograph Lattice](%s)\n\n' "$SPIROGRAPH_URL"
+            fi
+            if [ -n "$PHYLLOTAXIS_URL" ]; then
+              printf '#### Phyllotaxis Constellation\n\n![Phyllotaxis Constellation](%s)\n' "$PHYLLOTAXIS_URL"
+            fi
+          } > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR_NUMBER" --body-file "$RUNNER_TEMP/comment.md" --edit-last --create-if-none

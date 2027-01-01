@@ -1,0 +1,31 @@
+name: Cleanup PR Cache
+
+# GitHub Actions cache has a 10GB per-repository limit.
+# PR-scoped caches (refs/pull/N/merge) are unused after a PR closes, so remove
+# them on close to avoid evicting shared main branch caches.
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete caches for the closed PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          ids="$(gh cache list --ref "$REF" --limit 100 --json id --jq '.[].id')"
+          if [ -z "$ids" ]; then
+            echo "no cache found for $REF"
+            exit 0
+          fi
+          for id in $ids; do
+            gh cache delete "$id" && echo "deleted cache $id"
+          done

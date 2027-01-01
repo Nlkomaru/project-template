@@ -1,0 +1,21 @@
+# Build & preview outputs
+preview-artifacts/
+
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment files (keep varlock schemas tracked)
+.env
+.env.local
+!.env.schema
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,108 @@
+# release-drafter configuration.
+# Update `name-template` when instantiating this template for a new repository.
+
+name-template: 'project-template $RESOLVED_VERSION'
+tag-template: 'v$RESOLVED_VERSION'
+
+categories:
+  - title: 'Breaking Changes'
+    labels:
+      - 'breaking'
+      - 'major'
+  - title: 'Features'
+    labels:
+      - 'enhancement'
+      - 'feature'
+      - 'minor'
+  - title: 'Bug Fixes'
+    labels:
+      - 'bug'
+      - 'fix'
+      - 'bugfix'
+      - 'patch'
+  - title: 'Security'
+    labels:
+      - 'security'
+  - title: 'Documentation'
+    labels:
+      - 'docs'
+      - 'documentation'
+  - title: 'Refactoring'
+    labels:
+      - 'refactor'
+  - title: 'Maintenance'
+    labels:
+      - 'chore'
+      - 'ci'
+      - 'dependencies'
+  - title: 'Other'
+    labels:
+      - '*'
+
+change-template: '- $TITLE @$AUTHOR (#$NUMBER)'
+change-title-escapes: '\<*_&'
+template: |
+  ## Changes
+
+  $CHANGES
+
+version-resolver:
+  major:
+    labels:
+      - 'breaking'
+      - 'major'
+  minor:
+    labels:
+      - 'enhancement'
+      - 'feature'
+      - 'minor'
+  patch:
+    labels:
+      - 'bug'
+      - 'fix'
+      - 'bugfix'
+      - 'security'
+      - 'docs'
+      - 'documentation'
+      - 'refactor'
+      - 'chore'
+      - 'ci'
+      - 'dependencies'
+      - 'patch'
+  default: patch
+
+# Gitmoji-aligned autolabeler (adds labels only; remove stale labels manually if PR type changes).
+autolabeler:
+  - label: 'breaking'
+    title:
+      - '/^💥/'
+  - label: 'enhancement'
+    title:
+      - '/^(?:✨|💄|⚡️?)/'
+    branch:
+      - '/^(?:feat|feature)\//'
+  - label: 'bug'
+    title:
+      - '/^(?:🐛|🚑️?)/'
+    branch:
+      - '/^(?:fix|bugfix|hotfix)\//'
+  - label: 'security'
+    title:
+      - '/^🔒️?/'
+  - label: 'docs'
+    title:
+      - '/^📝/'
+    branch:
+      - '/^docs\//'
+  - label: 'refactor'
+    title:
+      - '/^♻️?/'
+  - label: 'chore'
+    title:
+      - '/^(?:🔧|🔨|👷|💚|🙈|🔥|⬆️)/'
+    branch:
+      - '/^(?:chore|ci)\//'
+
+exclude-labels:
+  - 'skip-release'
+  - 'skip-changelog'
