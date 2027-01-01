@@ -43,23 +43,26 @@
 | `accent.deep` | `oklch(0.4421 0.1629 27.12)` | `#991919` |
 | `accent.soft` | `oklch(0.9705 0.0129 17.38)` | `#fef2f2` |
 
+`globalCss` ではトークン名（`"bg.default"` や `"sans"`）が解決されないため、`token(colors.bg.default)` / `token(fonts.sans)` の形式で参照する。
+
 ## フォント
 
-- 欧文: `Chillax`（Fontshare CDN から読み込み）
-- 和文: `GenJyuuGothicLP`（`docs/public/fonts/genjyuu-gothic-lp/` にセルフホスト配置、`LICENSE.txt` と `docs/public/_headers` のキャッシュ設定を維持する）
+- 欧文: `Nunito`、和文: `Zen Maru Gothic`（Medium / Bold）
+- Fontsource の npm パッケージを `docs/src/styles/fonts.css` で読み込んで同梱する。外部のフォント CDN は使わない。
 
 ## モーション・装飾
 
 - 本文リンクには `blog.nikomaru.dev` 着想の下線スイープアニメーションを適用する（イージング: `cubic-bezier(0.22, 0.9, 0.3, 1)`）。
 - すべてのアニメーションで `@media (prefers-reduced-motion: reduce)` を尊重する。
-- 引用（`「 」` コーナー括弧）、区切り線（中央 `＊` 装飾）、コードブロック（`border.rule` の 1px 枠）の編集デザインを維持する。
+- 引用（`「 」` コーナー括弧）、区切り線（中央 `＊` 装飾）、コードブロック（枠なし・`bg.wash` の面）の編集デザインを維持する。
 
 ### Smooth Scroll (`lenis`)
 
 - `docs/src/components/smooth-scroll.tsx` で `lenis` を有効化する。
-- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、サイドバー・TOC・検索ダイアログ・`<pre>` などの内部スクロール領域は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
+- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、サイドバー・TOC・`<dialog>`・`<pre>` などの内部スクロール領域は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
 
 ### 角丸 (`corner-shape: squircle`)
 
 - カード・ボタン・ナビ項目・コードブロック・ダイアログ・`.surface-secondary` 等の矩形 UI には `corner-shape: squircle` を適用する（未対応ブラウザは `border-radius` にフォールバックする）。
+- 角丸の値は `radii` トークン（`var(--pt-radii-sm | md | lg | xl)`）を使い、px を直書きしない。
 - 真円要素（`border-radius: 50%`・ドット・ステップの丸バッジ等）には適用しない。

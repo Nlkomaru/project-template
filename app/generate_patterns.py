@@ -433,10 +433,10 @@ def render_index_html(sha: str) -> str:
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
     <title>Preview Artifacts — {safe_sha}</title>
-    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link
       rel="stylesheet"
-      href="https://api.fontshare.com/v2/css?f[]=chillax@400,500,600,700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400..700&display=swap"
     />
     <style>
       :root {{
@@ -465,7 +465,7 @@ def render_index_html(sha: str) -> str:
         margin: 0;
         background: var(--bg-default);
         color: var(--fg-default);
-        font-family: "Chillax", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-family: "Nunito", ui-sans-serif, system-ui, -apple-system, sans-serif;
         -webkit-font-smoothing: antialiased;
       }}
 

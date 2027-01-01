@@ -37,7 +37,7 @@ UI の変更、ページ構成の検討、コンポーネント追加、配色�
 | `fg.secondary` | `--pt-colors-fg-secondary` | `oklch(1 0 0)` | `#ffffff` | 反転サーフェス上の文字 |
 | `fg.sub` | `--pt-colors-fg-sub` | `oklch(0.531 0.0205 253.45)` | `#646d78` | 補足テキスト・引用 |
 | `fg.faint` | `--pt-colors-fg-faint` | `oklch(0.7863 0.012 252.11)` | `#b4bac1` | 装飾記号（`「 」`・`＊`） |
-| `border.rule` | `--pt-colors-border-rule` | `oklch(0.9447 0.0052 247.88)` | `#eaedf0` | 区切り線・コードブロック枠 |
+| `border.rule` | `--pt-colors-border-rule` | `oklch(0.9447 0.0052 247.88)` | `#eaedf0` | 区切り線・カード枠 |
 | `border.underline` | `--pt-colors-border-underline` | `oklch(0.8806 0.0081 253.86)` | `#d4d8dd` | 本文リンク初期下線 |
 | `accent.default` | `--pt-colors-accent-default` | `oklch(0.5771 0.2152 27.33)` | `#dc2626` | リンク sweep・フォーカス枠 |
 | `accent.bright` | `--pt-colors-accent-bright` | `oklch(0.6368 0.2078 25.33)` | `#ef4444` | 選択色・暗面上リンク sweep |
@@ -49,14 +49,14 @@ UI の変更、ページ構成の検討、コンポーネント追加、配色�
 
 その他のトークン:
 
-- `fonts.sans` (`--pt-fonts-sans`): `'Chillax', 'GenJyuuGothicLP', system-ui, -apple-system, sans-serif`
+- `fonts.sans` (`--pt-fonts-sans`): `'Nunito Variable', 'Zen Maru Gothic', system-ui, -apple-system, sans-serif`
 - `easings.settle` (`--pt-easings-settle`): `cubic-bezier(0.22, 0.9, 0.3, 1)`
 
 ## フォント構成
 
-- **欧文**: Fontshare から `Chillax` を読み込みます（`https://api.fontshare.com/v2/css?f[]=chillax@1&display=swap`）。
-- **和文**: `GenJyuuGothicLP`（Medium / Bold）のサブセット済み woff2 を `docs/public/fonts/genjyuu-gothic-lp/` にセルフホストしています。`LICENSE.txt` を保持し、`docs/public/_headers` で `.woff2` は 1 年 `immutable`、`.css` は 1 日キャッシュに設定しています。
-- 静的プリレンダリング時は `vite.config.ts` の `tanstackStart.prerender.filter` で `/fonts/` 配下を除外します。
+- **欧文**: `Nunito`（可変フォント）
+- **和文**: `Zen Maru Gothic`（Medium / Bold）
+- どちらも線の端が丸く、欧文と和文の質感が揃う組み合わせです。Fontsource の npm パッケージを `docs/src/styles/fonts.css` で読み込み、ビルド成果物に同梱して配信します。ハッシュ付きの `/assets/*` は `docs/public/_headers` で 1 年 `immutable` に設定しています。
 
 ---
 

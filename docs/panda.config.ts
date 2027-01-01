@@ -1,31 +1,32 @@
 import { defineConfig, defineGlobalStyles } from "@pandacss/dev";
 
+// Token names are not resolved inside globalCss, so reference them with token().
 const globalCss = defineGlobalStyles({
     html: {
         colorScheme: "light",
         scrollbarGutter: "stable",
-        backgroundColor: "bg.default",
-        color: "fg.default",
+        backgroundColor: "token(colors.bg.default)",
+        color: "token(colors.fg.default)",
     },
     body: {
-        fontFamily: "sans",
+        fontFamily: "token(fonts.sans)",
         fontWeight: "500",
         fontSize: "1.03125rem",
         lineHeight: "1.85",
         letterSpacing: "0.02em",
-        backgroundColor: "bg.default",
-        color: "fg.default",
+        backgroundColor: "token(colors.bg.default)",
+        color: "token(colors.fg.default)",
         minHeight: "100vh",
     },
     "h1, h2, h3, h4, h5, h6": {
-        fontFamily: "sans",
+        fontFamily: "token(fonts.sans)",
         fontWeight: "700",
         letterSpacing: "-0.015em",
         lineHeight: "1.35",
     },
     "::selection": {
-        backgroundColor: "selection.bg",
-        color: "fg.default",
+        backgroundColor: "token(colors.selection.bg)",
+        color: "token(colors.fg.default)",
     },
     ":focus-visible": {
         outline: "1.5px solid token(colors.accent.default)",
@@ -75,7 +76,7 @@ export default defineConfig({
                     },
                 },
                 fonts: {
-                    sans: { value: "'Chillax', 'GenJyuuGothicLP', system-ui, -apple-system, sans-serif" },
+                    sans: { value: "'Nunito Variable', 'Zen Maru Gothic', system-ui, -apple-system, sans-serif" },
                     mono: { value: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" },
                 },
                 easings: {

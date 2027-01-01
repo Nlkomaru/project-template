@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { Search, X } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 
+import { Modal } from "@/components/modal";
 import { SearchDialog } from "@/components/search";
 import type { NavItem } from "@/lib/docs-index";
 import { appName, docsRoute, githubUrl } from "@/lib/shared";
@@ -66,6 +67,16 @@ function NavList({ items, pathname, onNavigate }: { items: NavItem[]; pathname: 
     );
 }
 
+function NavFooter() {
+    return (
+        <div className="docs-nav-footer">
+            <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="docs-nav-link">
+                GitHub
+            </a>
+        </div>
+    );
+}
+
 export function DocsHeader({ onOpenSearch, onOpenMenu }: { onOpenSearch?: () => void; onOpenMenu?: () => void }) {
     return (
         <header className="docs-header">
@@ -80,19 +91,12 @@ export function DocsHeader({ onOpenSearch, onOpenMenu }: { onOpenSearch?: () => 
                             type="button"
                             className="docs-header-action docs-search-trigger-mobile"
                             onClick={onOpenSearch}
+                            aria-label="検索"
                         >
                             <Search size={15} aria-hidden="true" />
                             <span>検索</span>
                         </button>
                     )}
-                    <a
-                        href={githubUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="docs-header-action docs-header-github"
-                    >
-                        GitHub
-                    </a>
                     {onOpenMenu && (
                         <button type="button" className="docs-header-action docs-menu-trigger" onClick={onOpenMenu}>
                             メニュー
@@ -137,51 +141,28 @@ export function DocsShell({ nav, children }: { nav: NavItem[]; children: ReactNo
                         <span>検索</span>
                     </button>
                     <NavList items={nav} pathname={pathname} />
+                    <NavFooter />
                 </nav>
                 {children}
             </div>
 
-            {menuOpen && (
-                <div
-                    className="docs-drawer-backdrop"
-                    role="presentation"
-                    onClick={(event) => {
-                        if (event.target === event.currentTarget) setMenuOpen(false);
-                    }}
-                >
-                    <div
-                        className="docs-drawer-panel"
-                        role="dialog"
-                        aria-modal="true"
-                        aria-label="メニュー"
-                        data-lenis-prevent
-                    >
-                        <div className="docs-drawer-head">
-                            <span className="docs-brand">{appName}</span>
-                            <button
-                                type="button"
-                                className="docs-search-close"
-                                onClick={() => setMenuOpen(false)}
-                                aria-label="メニューを閉じる"
-                            >
-                                <X size={16} aria-hidden="true" />
-                            </button>
-                        </div>
-                        <NavList items={nav} pathname={pathname} onNavigate={() => setMenuOpen(false)} />
-                        <div className="docs-drawer-footer">
-                            <a
-                                href={githubUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="docs-nav-link"
-                                onClick={() => setMenuOpen(false)}
-                            >
-                                GitHub
-                            </a>
-                        </div>
+            <Modal open={menuOpen} onClose={() => setMenuOpen(false)} label="メニュー" className="docs-drawer-backdrop">
+                <div className="docs-drawer-panel">
+                    <div className="docs-drawer-head">
+                        <span className="docs-brand">{appName}</span>
+                        <button
+                            type="button"
+                            className="docs-search-close"
+                            onClick={() => setMenuOpen(false)}
+                            aria-label="メニューを閉じる"
+                        >
+                            <X size={16} aria-hidden="true" />
+                        </button>
                     </div>
+                    <NavList items={nav} pathname={pathname} onNavigate={() => setMenuOpen(false)} />
+                    <NavFooter />
                 </div>
-            )}
+            </Modal>
 
             <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
         </>
