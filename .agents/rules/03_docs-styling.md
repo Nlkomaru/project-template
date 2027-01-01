@@ -52,6 +52,10 @@
 - `Outfit Rounded` は `outfit-rounded/build.py` の生成物なので、直接編集せずスクリプトを直して再生成する。
 - 外部のフォント CDN は使わない。
 
+## 改行
+
+- 本文・見出し・目次は BudouX（`docs/src/lib/phrases.ts`）で文節ごとに `<wbr>` を入れ、`word-break: keep-all` で文節の途中の改行を防ぐ。分割はビルド時に行い、ブラウザへ BudouX を送らない。
+
 ## モーション・装飾
 
 - 本文リンクには `blog.nikomaru.dev` 着想の下線スイープアニメーションを適用する（イージング: `cubic-bezier(0.22, 0.9, 0.3, 1)`）。
@@ -61,7 +65,8 @@
 ### ページ遷移 (View Transitions)
 
 - `docs/src/router.tsx` の `defaultViewTransition` で、パスが変わる遷移だけに適用する（ページ内の見出し移動には適用しない）。
-- View Transition で撮影するのはサイドバーのアクティブ項目だけにする。`root` やサイドバー全体を撮影すると、アニメーション中にリンクを押せなくなる。
+- View Transition で撮影するのは、サイドバーのアクティブ項目・クリックしたタイトル・ページの見出しだけにする。タイトルは見出しの位置へ 650ms で移動させる（`docs/src/lib/title-transition.ts`）。
+- `root` やサイドバー全体を撮影すると、アニメーション中にリンクを押せなくなる。
 - 本文は `.docs-enter`（420ms）でフェードインさせる。初回表示では動かさない。
 
 ### サイドバーの構成

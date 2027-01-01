@@ -2,10 +2,12 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, Search, X } from "lucide-react";
 import { type ReactNode, useEffect, useId, useState } from "react";
 
+import icon from "@/assets/icon.png";
 import { Modal } from "@/components/modal";
 import { SearchDialog } from "@/components/search";
 import type { NavFolder, NavItem } from "@/lib/docs-index";
 import { appName, docsRoute, githubUrl } from "@/lib/shared";
+import { startTitleTransition } from "@/lib/title-transition";
 
 function normalize(path: string): string {
     if (path === "/") return "/";
@@ -18,6 +20,32 @@ function containsPage(items: NavItem[], current: string): boolean {
             item.type !== "separator" &&
             ((item.url !== undefined && normalize(item.url) === current) ||
                 (item.type === "folder" && containsPage(item.children, current))),
+    );
+}
+
+function NavLink({
+    url,
+    title,
+    active,
+    onNavigate,
+}: {
+    url: string;
+    title: string;
+    active: boolean;
+    onNavigate?: () => void;
+}) {
+    return (
+        <Link
+            to={url}
+            className="docs-nav-link"
+            data-active={active ? "true" : undefined}
+            onClick={(event) => {
+                if (!active) startTitleTransition(event.currentTarget, url);
+                onNavigate?.();
+            }}
+        >
+            <span data-title>{title}</span>
+        </Link>
     );
 }
 
@@ -54,14 +82,12 @@ function NavFolderItem({
         <li className="docs-nav-folder">
             {folder.url ? (
                 <>
-                    <Link
-                        to={folder.url}
-                        className="docs-nav-link"
-                        data-active={current === normalize(folder.url) ? "true" : undefined}
-                        onClick={onNavigate}
-                    >
-                        {folder.title}
-                    </Link>
+                    <NavLink
+                        url={folder.url}
+                        title={folder.title}
+                        active={current === normalize(folder.url)}
+                        onNavigate={onNavigate}
+                    />
                     <button {...toggleProps} className="docs-nav-toggle" aria-label={`${folder.title}の下位ページ`}>
                         {chevron}
                     </button>
@@ -106,14 +132,12 @@ function NavList({ items, pathname, onNavigate }: { items: NavItem[]; pathname: 
 
                 return (
                     <li key={item.url}>
-                        <Link
-                            to={item.url}
-                            className="docs-nav-link"
-                            data-active={current === normalize(item.url) ? "true" : undefined}
-                            onClick={onNavigate}
-                        >
-                            {item.title}
-                        </Link>
+                        <NavLink
+                            url={item.url}
+                            title={item.title}
+                            active={current === normalize(item.url)}
+                            onNavigate={onNavigate}
+                        />
                     </li>
                 );
             })}
@@ -140,13 +164,22 @@ function NavFooter() {
     );
 }
 
+function Brand() {
+    return (
+        <>
+            <img src={icon} alt="" width={28} height={28} />
+            {appName}
+        </>
+    );
+}
+
 export function DocsHeader({ onOpenSearch, onOpenMenu }: { onOpenSearch?: () => void; onOpenMenu?: () => void }) {
     return (
         // With a menu button the sidebar takes over on wide screens, so the header is hidden there.
         <header className="docs-header" data-has-menu={onOpenMenu ? "true" : undefined}>
             <div className="docs-header-inner">
                 <Link to={docsRoute} className="docs-brand">
-                    {appName}
+                    <Brand />
                 </Link>
 
                 <div className="docs-header-actions">
@@ -201,7 +234,7 @@ export function DocsShell({ nav, children }: { nav: NavItem[]; children: ReactNo
             <div className="docs-frame">
                 <nav className="docs-nav" aria-label="ドキュメント">
                     <Link to={docsRoute} className="docs-brand">
-                        {appName}
+                        <Brand />
                     </Link>
                     <button type="button" className="docs-search-trigger" onClick={() => setSearchOpen(true)}>
                         <Search size={15} aria-hidden="true" />
@@ -218,7 +251,9 @@ export function DocsShell({ nav, children }: { nav: NavItem[]; children: ReactNo
             <Modal open={menuOpen} onClose={() => setMenuOpen(false)} label="メニュー" className="docs-drawer-backdrop">
                 <div className="docs-drawer-panel">
                     <div className="docs-drawer-head">
-                        <span className="docs-brand">{appName}</span>
+                        <span className="docs-brand">
+                            <Brand />
+                        </span>
                         <button
                             type="button"
                             className="docs-search-close"

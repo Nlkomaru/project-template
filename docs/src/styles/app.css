@@ -14,7 +14,7 @@
 }
 
 .docs-header-inner {
-    max-width: 1244px;
+    max-width: 1376px;
     margin: 0 auto;
     padding: 0 16px;
     height: 60px;
@@ -32,12 +32,21 @@
 }
 
 .docs-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: 700;
     font-size: 1rem;
     letter-spacing: -0.02em;
     color: var(--pt-colors-fg-default);
     text-decoration: none;
     white-space: nowrap;
+}
+
+.docs-brand img {
+    flex-shrink: 0;
+    border-radius: var(--pt-radii-sm);
+    corner-shape: squircle;
 }
 
 .docs-brand:hover {
@@ -83,10 +92,23 @@
     .docs-header-action {
         padding: 6px;
     }
+
+    .docs-header-actions {
+        gap: 0;
+    }
+
+    .docs-brand {
+        gap: 6px;
+    }
+
+    .docs-brand img {
+        width: 22px;
+        height: 22px;
+    }
 }
 
 .docs-frame {
-    max-width: 1244px;
+    max-width: 1376px;
     margin: 0 auto;
     padding: 40px 24px 96px;
     display: grid;
@@ -102,7 +124,7 @@
 .docs-main {
     min-width: 0;
     width: 100%;
-    max-width: 68ch;
+    max-width: 800px;
 }
 
 .docs-toc-desktop {
@@ -119,8 +141,8 @@
     }
 
     .docs-frame {
-        padding: 40px 32px 20px;
-        grid-template-columns: 220px minmax(0, 680px);
+        padding: 40px 32px 10px;
+        grid-template-columns: 220px minmax(0, 800px);
         gap: 48px;
     }
 
@@ -135,7 +157,7 @@
         flex-direction: column;
         position: sticky;
         top: 40px;
-        height: calc(100dvh - 60px);
+        height: calc(100dvh - 50px);
     }
 
     .docs-nav > .docs-brand {
@@ -150,7 +172,7 @@
 
 @media (min-width: 1200px) {
     .docs-frame {
-        grid-template-columns: 220px minmax(0, 680px) 196px;
+        grid-template-columns: 220px minmax(0, 800px) 196px;
         justify-content: space-between;
     }
 
@@ -338,8 +360,8 @@
 }
 
 .docs-nav-footer {
-    margin-top: 12px;
-    padding-top: 12px;
+    margin-top: 8px;
+    padding-top: 4px;
     border-top: 1px solid var(--pt-colors-border-rule);
 }
 
@@ -484,6 +506,7 @@ html:has(.docs-modal[open]) {
 }
 
 .docs-title {
+    width: fit-content;
     font-size: clamp(1.85rem, 3.2vw, 2.35rem);
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -497,6 +520,15 @@ html:has(.docs-modal[open]) {
     font-size: 1rem;
     line-height: 1.75;
     color: var(--pt-colors-fg-sub);
+}
+
+/* Japanese breaks only at the <wbr> between phrases (src/lib/phrases.ts) */
+.docs-title,
+.docs-lead,
+.docs-prose,
+.docs-toc-link {
+    word-break: keep-all;
+    overflow-wrap: break-word;
 }
 
 .docs-prose {
@@ -713,8 +745,8 @@ html:has(.docs-modal[open]) {
 /* Editorial blockquote with Japanese corner brackets */
 .docs-prose blockquote {
     position: relative;
-    margin: 2.25em 0;
-    padding: 0.8rem 2.25rem;
+    margin: 1.5em 0;
+    padding: 0.3rem 1.75rem;
     color: var(--pt-colors-fg-sub);
     font-style: normal;
 }
@@ -741,7 +773,11 @@ html:has(.docs-modal[open]) {
 }
 
 .docs-prose blockquote p {
-    margin: 0.4em 0;
+    margin: 0;
+}
+
+.docs-prose blockquote p + p {
+    margin-top: 0.75em;
 }
 
 /* Editorial horizontal rule with centered ornament */
@@ -1055,8 +1091,8 @@ html:has(.docs-modal[open]) {
 }
 
 /* ---- Page transitions ---- */
-/* Links under a captured element ignore clicks until the transition ends. Only the active navigation item is captured,
-   and the page content fades in with a plain animation. */
+/* Links under a captured element ignore clicks until the transition ends. Only the active navigation item,
+   the clicked title and the page heading are captured; the page content fades in with a plain animation. */
 :root {
     view-transition-name: none;
 }
@@ -1072,6 +1108,30 @@ html:has(.docs-modal[open]) {
 ::view-transition-group(docs-nav-active) {
     animation-duration: 420ms;
     animation-timing-function: var(--pt-easings-settle);
+}
+
+.docs-title,
+[data-title] {
+    view-transition-class: docs-title;
+}
+
+::view-transition-group(*.docs-title) {
+    animation-duration: 650ms;
+    animation-timing-function: var(--pt-easings-settle);
+}
+
+::view-transition-old(*.docs-title) {
+    display: none;
+}
+
+::view-transition-new(*.docs-title) {
+    width: auto;
+    height: 100%;
+    animation: none;
+}
+
+::view-transition-new(*.docs-title):only-child {
+    animation: docs-enter 420ms ease backwards;
 }
 
 .docs-enter {
