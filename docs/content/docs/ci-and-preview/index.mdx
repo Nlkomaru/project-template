@@ -1,0 +1,15 @@
+---
+title: CI とプレビュー
+description: CI の構成とマージの条件
+---
+
+GitHub Actions が品質チェック、PR プレビュー、本番デプロイを実行します。認証情報の扱いは [シークレット管理](/ci-and-preview/secrets/)、プレビューの発行方法は [プレビュー配信](/ci-and-preview/previews/) にまとめています。
+
+## マージとチェックの制約
+
+> 品質チェックとプレビューが通っていない変更は、例外なく `main` へ取り込まない。
+
+- 必須 CI チェックまたは PR `preview` が失敗している状態でマージしない
+- `main` ブランチ保護や必須チェックを `--admin` 等でバイパスしない
+- Worker 未作成により `preview` が失敗した場合は、マージせずにローカルから初回 `cf deploy` を実行し、`preview` を再実行して通過と URL を確認する
+- すべての `cf` 操作は `pnpx cf` / `pnpm exec cf` を使用し、`wrangler` は使用しない

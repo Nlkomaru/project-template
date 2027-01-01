@@ -4,6 +4,7 @@ import { SmoothScroll } from "@/components/smooth-scroll";
 import { appName } from "@/lib/shared";
 
 import appCss from "@/styles/app.css?url";
+import fontsCss from "@/styles/fonts.css?url";
 
 export const Route = createRootRoute({
     head: () => ({
@@ -17,17 +18,9 @@ export const Route = createRootRoute({
             },
         ],
         links: [
-            { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.svg`, type: "image/svg+xml" },
+            { rel: "icon", href: `${import.meta.env.BASE_URL}favicon.ico`, sizes: "any" },
             { rel: "stylesheet", href: appCss },
-            { rel: "stylesheet", href: "https://api.fontshare.com/v2/css?f[]=chillax@1&display=swap" },
-            {
-                rel: "stylesheet",
-                href: `${import.meta.env.BASE_URL}fonts/genjyuu-gothic-lp/Medium/GenJyuuGothicL-P-Medium.css`,
-            },
-            {
-                rel: "stylesheet",
-                href: `${import.meta.env.BASE_URL}fonts/genjyuu-gothic-lp/Bold/GenJyuuGothicL-P-Bold.css`,
-            },
+            { rel: "stylesheet", href: fontsCss },
         ],
     }),
     component: RootComponent,

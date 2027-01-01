@@ -13,6 +13,7 @@ const ignorePatterns = [
     "**/out/**",
     "**/dist/**",
     "**/public/**",
+    "**/assets/fonts/**",
     "**/.source/**",
     "**/.tanstack/**",
     "**/styled-system/**",
@@ -66,6 +67,8 @@ export default defineConfig({
     },
     build: {
         outDir: "dist",
+        // Keep the many small font subsets out of the render-blocking CSS.
+        assetsInlineLimit: 0,
     },
     environments: {
         client: { build: { outDir: "out" } },
@@ -79,11 +82,6 @@ export default defineConfig({
             prerender: {
                 enabled: true,
                 crawlLinks: true,
-                filter: (page) => {
-                    const path =
-                        basePath && page.path.startsWith(`${basePath}/`) ? page.path.slice(basePath.length) : page.path;
-                    return !/^\/fonts(\/|$)/.test(path);
-                },
             },
             pages: [
                 { path: "/" },

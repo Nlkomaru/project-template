@@ -18,7 +18,7 @@
 
 ## 装飾の抑制（Editorial Restraint）
 
-- 情報を持たないピルタグ、ALL-CAPS の eyebrow ラベル、順序でない番号（`01 / 02 / 03`）、ナビゲーションの装飾アイコン、中黒（`·`）で連結したメタ文字列、枠付きインラインコード（`border` あり）を追加しない。
+- 情報を持たないピルタグ、ALL-CAPS の eyebrow ラベル、順序でない番号（`01 / 02 / 03`）、ナビゲーションの装飾アイコン（ページタイトルや見出しに書く絵文字は可）、中黒（`·`）で連結したメタ文字列、枠付きインラインコード（`border` あり）を追加しない。
 - 余白・タイポグラフィ・下線スイープで階層を示し、反転サーフェス（`bg.secondary` `#141924`）はアクティブナビ項目や重要な注意喚起に限定する。
 
 ## OKLCH デザイントークン
@@ -43,23 +43,44 @@
 | `accent.deep` | `oklch(0.4421 0.1629 27.12)` | `#991919` |
 | `accent.soft` | `oklch(0.9705 0.0129 17.38)` | `#fef2f2` |
 
+`globalCss` ではトークン名（`"bg.default"` や `"sans"`）が解決されないため、`token(colors.bg.default)` / `token(fonts.sans)` の形式で参照する。
+
 ## フォント
 
-- 欧文: `Chillax`（Fontshare CDN から読み込み）
-- 和文: `GenJyuuGothicLP`（`docs/public/fonts/genjyuu-gothic-lp/` にセルフホスト配置、`LICENSE.txt` と `docs/public/_headers` のキャッシュ設定を維持する）
+- 欧文: `Outfit Rounded`、和文: `GenJyuuGothicP`（ともに Medium / Bold）
+- `docs/src/assets/fonts/` のファイルを `docs/src/styles/fonts.css` で読み込んで同梱する。`LICENSE.txt` を消さない。
+- `Outfit Rounded` は `outfit-rounded/build.py` の生成物なので、直接編集せずスクリプトを直して再生成する。
+- 外部のフォント CDN は使わない。
+
+## 改行
+
+- 本文・見出し・目次は BudouX（`docs/src/lib/phrases.ts`）で文節ごとに `<wbr>` を入れ、`word-break: keep-all` で文節の途中の改行を防ぐ。分割はビルド時に行い、ブラウザへ BudouX を送らない。
 
 ## モーション・装飾
 
 - 本文リンクには `blog.nikomaru.dev` 着想の下線スイープアニメーションを適用する（イージング: `cubic-bezier(0.22, 0.9, 0.3, 1)`）。
 - すべてのアニメーションで `@media (prefers-reduced-motion: reduce)` を尊重する。
-- 引用（`「 」` コーナー括弧）、区切り線（中央 `＊` 装飾）、コードブロック（`border.rule` の 1px 枠）の編集デザインを維持する。
+- 引用（`「 」` コーナー括弧）、区切り線（中央 `＊` 装飾）、コードブロック（枠なし・`bg.wash` の面）の編集デザインを維持する。
+
+### ページ遷移 (View Transitions)
+
+- `docs/src/router.tsx` の `defaultViewTransition` で、パスが変わる遷移だけに適用する（ページ内の見出し移動には適用しない）。
+- View Transition で撮影するのはサイドバーのアクティブ項目だけにする。ページタイトルは移動させない。`root` やサイドバー全体を撮影すると、アニメーション中にリンクを押せなくなる。
+- 本文は `.docs-enter`（420ms）でフェードインさせる。初回表示では動かさない。
+
+### サイドバーの構成
+
+- ページはグループ見出し（`---見出し---`）とフォルダで整理し、並びは各フォルダの `meta.json` で管理する。トップに平らに並べない。
+- 書き方は `docs/content/docs/getting-started/local-development.mdx` の「ページを追加する」を参照する。
 
 ### Smooth Scroll (`lenis`)
 
 - `docs/src/components/smooth-scroll.tsx` で `lenis` を有効化する。
-- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、サイドバー・TOC・検索ダイアログ・`<pre>` などの内部スクロール領域は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
+- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、`<dialog>` は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
+- サイドバー・TOC・`<pre>`・表は `allowNestedScroll` に任せる。`prevent` や `data-lenis-prevent` を付けると、その上で縦ホイールを回してもページが動かなくなる。横スクロール領域に `overscroll-behavior: contain` を付けた場合も同じ症状になる。
 
 ### 角丸 (`corner-shape: squircle`)
 
 - カード・ボタン・ナビ項目・コードブロック・ダイアログ・`.surface-secondary` 等の矩形 UI には `corner-shape: squircle` を適用する（未対応ブラウザは `border-radius` にフォールバックする）。
+- 角丸の値は `radii` トークン（`var(--pt-radii-sm | md | lg | xl)`）を使い、px を直書きしない。
 - 真円要素（`border-radius: 50%`・ドット・ステップの丸バッジ等）には適用しない。

@@ -1,0 +1,50 @@
+---
+title: プレビュー配信
+description: Cloudflare Workers の PR プレビューと ci.nikomaru.dev へのアップロード
+---
+
+ドキュメントは Cloudflare Workers、`app/` の生成物は `ci.nikomaru.dev` に、PR ごとに配信します。
+
+## Cloudflare Workers PR プレビュー
+
+`docs/cloudflare.config.ts` では最初から次を有効にしています。
+
+```ts
+export default defineConfig({
+    worker: {
+        name: "project-template-docs",
+        compatibilityDate: "2026-12-01",
+        workersDev: true,
+        previewUrls: true,
+        assets: {
+            notFoundHandling: "404-page",
+        },
+    },
+});
+```
+
+PR ごとのプレビュー版は `cf workers versions create` で発行します。
+
+```bash
+pnpm exec varlock run --path deploy -- cf workers versions create out \
+  --mode production \
+  --preview-alias "pr-${PR_NUMBER}" \
+  --tag "pr-${PR_NUMBER}" \
+  --message "PR #${PR_NUMBER} (${HEAD_SHA::8})"
+```
+
+発行されたプレビュー URL とバージョン URL は、PR に 1 つだけ作成されるプレビューコメント（`gh pr comment --edit-last --create-if-none`）へ集約して更新します。
+
+## `ci.nikomaru.dev` R2 プレビューアップロード
+
+アプリ側の生成物（画像・ギャラリー HTML など）は、`https://ci.nikomaru.dev/<repo>/<short_sha>/` に配置します。アップロード処理では次の 2 点が必須です。
+
+1. **OIDC 認証情報との競合防止**: R2 の静的キーへ切り替える前に `AWS_SESSION_TOKEN=""` を明示的にクリアし、`AWS_EC2_METADATA_DISABLED: "true"` を設定します。
+2. **末尾スラッシュでのディレクトリ解決**: `index.html` は `<repo>/<short_sha>/` のキーにも配置し、ディレクトリ URL へそのままアクセスしたときにギャラリーが開くようにします。
+
+```bash
+AWS_EC2_METADATA_DISABLED=true AWS_SESSION_TOKEN="" \
+  aws s3 cp "${out_dir}/index.html" "s3://${NIKO_CI_BUCKET_NAME}/${repo}/${short_sha}/" \
+  --endpoint-url "${NIKO_CI_S3_URL}" \
+  --content-type "text/html; charset=utf-8"
+```

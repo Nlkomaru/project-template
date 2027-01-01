@@ -1,0 +1,61 @@
+---
+title: ローカル開発
+description: 開発・検証コマンドとドキュメントページの追加方法
+---
+
+リポジトリルートで `task`、または各サブディレクトリで `pnpm` / `uv` を直接実行できます。
+
+## Taskfile を使う
+
+```bash
+# 利用可能なタスク一覧
+task
+
+# ドキュメントのローカル開発サーバー
+task docs
+
+# ドキュメントの静的ビルド・チェック
+task docs:build
+task docs:check
+
+# サンプルアプリのテスト・プレビュー画像生成
+task app:test
+task app:preview
+
+# 全体チェック
+task check
+```
+
+## 個別に実行する
+
+```bash
+# docs/
+pnpm --dir docs install
+pnpm --dir docs run dev
+pnpm --dir docs run check:ci
+pnpm --dir docs run typecheck
+pnpm --dir docs run build
+
+# app/
+uv run --project app --frozen pytest app/test_generate_patterns.py
+uv run --project app --frozen python app/generate_patterns.py --out-dir preview-artifacts --sha local
+```
+
+## ページを追加する
+
+ページは `docs/content/docs/` に MDX で追加します。サイドバーの並びは各フォルダの `meta.json` で決まります。
+
+```json
+{
+    "pages": ["index", "---はじめに---", "...getting-started", "---運用---", "ci-and-preview"]
+}
+```
+
+| 書き方 | 表示 |
+| --- | --- |
+| `"page"` | ページへのリンク |
+| `"---見出し---"` | グループの見出し |
+| `"folder"` | 開閉できるフォルダ。`index.mdx` があればフォルダ名がリンクになる |
+| `"...folder"` | フォルダの中身をその場に展開 |
+
+フォルダの表示名は、そのフォルダの `meta.json` の `title` で指定します。

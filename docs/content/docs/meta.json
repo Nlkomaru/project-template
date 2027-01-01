@@ -1,4 +1,12 @@
 {
     "title": "Documentation",
-    "pages": ["index", "getting-started", "ci-and-preview", "design-and-tokens"]
+    "pages": [
+        "index",
+        "---はじめに---",
+        "...getting-started",
+        "---運用---",
+        "ci-and-preview",
+        "---デザイン---",
+        "...design-and-tokens"
+    ]
 }

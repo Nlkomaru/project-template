@@ -17,7 +17,7 @@ function CodeBlock(props: ComponentProps<"pre">) {
 
     return (
         <div className="docs-codeblock">
-            <pre {...props} ref={preRef} data-lenis-prevent />
+            <pre {...props} ref={preRef} />
             <button
                 type="button"
                 className="docs-code-copy"

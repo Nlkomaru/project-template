@@ -1,5 +1,6 @@
 import type { Node, Root } from "fumadocs-core/page-tree";
 
+import { toPhrases } from "./phrases";
 import { docsIndexUrl } from "./shared";
 import { source } from "./source";
 
@@ -33,6 +34,8 @@ export interface DocsIndexPage {
     url: string;
     title?: string;
     description?: string;
+    titlePhrases: string[];
+    descriptionPhrases: string[];
     prev?: DocsPagerLink;
     next?: DocsPagerLink;
 }
@@ -105,6 +108,8 @@ export function buildDocsIndex(): Promise<DocsIndex> {
                 url,
                 title: page.data.title,
                 description: page.data.description,
+                titlePhrases: toPhrases(page.data.title ?? ""),
+                descriptionPhrases: toPhrases(page.data.description ?? ""),
                 prev: pager?.prev,
                 next: pager?.next,
             };
