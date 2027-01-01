@@ -56,10 +56,21 @@
 - すべてのアニメーションで `@media (prefers-reduced-motion: reduce)` を尊重する。
 - 引用（`「 」` コーナー括弧）、区切り線（中央 `＊` 装飾）、コードブロック（枠なし・`bg.wash` の面）の編集デザインを維持する。
 
+### ページ遷移 (View Transitions)
+
+- `docs/src/router.tsx` の `defaultViewTransition` で、パスが変わる遷移だけに適用する（ページ内の見出し移動には適用しない）。
+- タイミングは `blog.nikomaru.dev` に合わせる（旧画面 170ms、新画面 420ms・遅延 130ms）。サイドバーは固定し、アクティブ項目だけを移動させる。
+
+### サイドバーの構成
+
+- ページはグループ見出し（`---見出し---`）とフォルダで整理し、並びは各フォルダの `meta.json` で管理する。トップに平らに並べない。
+- 書き方は `docs/content/docs/getting-started/local-development.mdx` の「ページを追加する」を参照する。
+
 ### Smooth Scroll (`lenis`)
 
 - `docs/src/components/smooth-scroll.tsx` で `lenis` を有効化する。
-- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、サイドバー・TOC・`<dialog>`・`<pre>` などの内部スクロール領域は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
+- `prefers-reduced-motion: reduce` 環境では自動的に無効化し、`<dialog>` は `prevent`（または `data-lenis-prevent`）でネイティブスクロールを維持する。
+- サイドバー・TOC・`<pre>`・表は `allowNestedScroll` に任せる。`prevent` や `data-lenis-prevent` を付けると、その上で縦ホイールを回してもページが動かなくなる。横スクロール領域に `overscroll-behavior: contain` を付けた場合も同じ症状になる。
 
 ### 角丸 (`corner-shape: squircle`)
 

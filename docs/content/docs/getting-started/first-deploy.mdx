@@ -1,0 +1,25 @@
+---
+title: 初回デプロイ
+description: PR プレビューの前に Cloudflare Workers を作成する手順
+---
+
+PR プレビューで使用する `cf workers versions create` は、**対象の Worker が Cloudflare 上にすでに存在していること**を前提としています。新規プロジェクトで最初の PR を作る前に、必ずローカルから CLI で初回デプロイを実行してください。
+
+```bash
+# 1. docs/ の静的出力をビルド
+pnpm --dir docs run build
+
+# 2. deploy/.env.schema に沿って varlock 経由で初回デプロイ
+pnpm --dir docs run deploy
+
+# または cf CLI を直接実行（varlock を使わずに環境変数を渡す場合）
+pnpm --dir docs exec cf deploy out --mode production
+```
+
+`cf` CLI が未インストールの環境で単発実行する場合は `pnpx cf`（`pnpm dlx cf`）を使用します。`wrangler` は使用しません。
+
+<div className="surface-secondary my-6">
+    <strong>重要:</strong> Worker がまだ存在しないために PR の <code>preview</code> チェックが失敗した場合は、PR をマージして初回デプロイしようとせず、先にローカルから <code>cf deploy</code> / <code>pnpm --dir docs run deploy</code> で Worker を作成し、PR プレビューを再実行して通過を確認してからマージしてください。
+</div>
+
+PR プレビューの仕組みは [プレビュー配信](/ci-and-preview/previews/) を参照してください。

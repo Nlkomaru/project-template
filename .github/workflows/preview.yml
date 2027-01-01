@@ -136,6 +136,8 @@ jobs:
         with:
           node-version-file: docs/.node-version
           cache: false
+          # There is no package.json at the repository root; this job only needs pnpm.
+          run-install: false
 
       - name: Upload preview artifacts to ci.nikomaru.dev
         id: upload-r2

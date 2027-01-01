@@ -2,7 +2,7 @@ import { useRouterState } from "@tanstack/react-router";
 import Lenis from "lenis";
 import { useEffect, useRef } from "react";
 
-const PREVENT_SELECTOR = "dialog, [data-lenis-prevent], pre";
+const PREVENT_SELECTOR = "dialog, [data-lenis-prevent]";
 
 export function SmoothScroll() {
     const lenisRef = useRef<Lenis | null>(null);
@@ -27,6 +27,8 @@ export function SmoothScroll() {
                 autoRaf: true,
                 lerp: 0.12,
                 smoothWheel: true,
+                // Code blocks and tables scroll sideways on their own while vertical wheeling still moves the page
+                allowNestedScroll: true,
                 prevent: (node) => Boolean(node.closest(PREVENT_SELECTOR)),
             });
         };

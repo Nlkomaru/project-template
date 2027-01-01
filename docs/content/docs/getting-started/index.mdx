@@ -1,0 +1,32 @@
+---
+title: セットアップ
+description: テンプレートのリネーム手順と app/ の差し替え
+---
+
+`project-template` から新しいリポジトリを作成したら、名前の変更と `app/` の差し替えを行います。終わったら [ローカル開発](/getting-started/local-development/) と [初回デプロイ](/getting-started/first-deploy/) に進みます。
+
+## リネームチェックリスト
+
+テンプレートを作成したら、最初に次の箇所を新しいプロジェクト名・リポジトリ名に更新します。
+
+1. `docs/cloudflare.config.ts`: `worker.name` を新しい Worker 名（例: `<repo>-docs`）に変更
+2. `docs/package.json`: `"name"` を `<repo>-docs` に変更
+3. `docs/src/lib/shared.ts`: `appName` と `gitConfig`（`user` / `repo`）を更新
+4. `docs/src/routes/__root.tsx`: `meta` の `description` をプロジェクトの説明に更新
+5. `.agents/rules/00_project.md`: Repository、Docs Cloudflare Worker、CI Preview Base URL、Figma URL を更新
+6. `README.md`: タイトル、概要、Figma リンク、セットアップ手順を更新
+7. `app/pyproject.toml`: デモを残す場合は `name` を変更（不要なら `app/` ごと置き換え）
+
+## `app/` の差し替え
+
+初期状態の `app/` には、CI プレビュー配信の疎通を確認するための軽量な Python 幾何パターン生成スクリプト（`spirograph_lattice.png` / `phyllotaxis_constellation.png` / `index.html`）が入っています。
+
+実プロジェクトでは `app/` をそのまま対象スタック（Web、Tauri、Python、Rust、Go など）に置き換えてください。
+
+### Unity プロジェクトの場合
+
+Unity はリポジトリルート直下に `Assets/` や `Packages/` が必要な構成になるケースがあります。その場合は次のように配置します。
+
+- `docs/` を `~docs/` にリネームし、Unity が TypeScript / MDX / `node_modules` をアセットとして読み込まないようにする
+- ワークフロー（`.github/workflows/`）と `Taskfile.yml` 内の `docs` パスを `~docs` に合わせて更新する
+- `docs` 側の設定ファイル（`cloudflare.config.ts` や `package.json`）自体はそのまま維持できる

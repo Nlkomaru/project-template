@@ -1,15 +1,82 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Search, X } from "lucide-react";
-import { type ReactNode, useEffect, useState } from "react";
+import { ChevronRight, Search, X } from "lucide-react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 
 import { Modal } from "@/components/modal";
 import { SearchDialog } from "@/components/search";
-import type { NavItem } from "@/lib/docs-index";
+import type { NavFolder, NavItem } from "@/lib/docs-index";
 import { appName, docsRoute, githubUrl } from "@/lib/shared";
 
 function normalize(path: string): string {
     if (path === "/") return "/";
     return `${path.replace(/\/+$/, "")}/`;
+}
+
+function containsPage(items: NavItem[], current: string): boolean {
+    return items.some(
+        (item) =>
+            item.type !== "separator" &&
+            ((item.url !== undefined && normalize(item.url) === current) ||
+                (item.type === "folder" && containsPage(item.children, current))),
+    );
+}
+
+function NavFolderItem({
+    folder,
+    pathname,
+    onNavigate,
+}: {
+    folder: NavFolder;
+    pathname: string;
+    onNavigate?: () => void;
+}) {
+    const current = normalize(pathname);
+    const hasCurrent = containsPage([folder], current);
+    const [open, setOpen] = useState(hasCurrent);
+    const childrenId = useId();
+
+    // Open the folder when navigation lands inside it, without overriding later manual toggles.
+    const [hadCurrent, setHadCurrent] = useState(hasCurrent);
+    if (hadCurrent !== hasCurrent) {
+        setHadCurrent(hasCurrent);
+        if (hasCurrent) setOpen(true);
+    }
+
+    const toggleProps = {
+        type: "button" as const,
+        "aria-expanded": open,
+        "aria-controls": childrenId,
+        onClick: () => setOpen(!open),
+    };
+    const chevron = <ChevronRight size={15} className="docs-nav-chevron" aria-hidden="true" />;
+
+    return (
+        <li className="docs-nav-folder">
+            {folder.url ? (
+                <>
+                    <Link
+                        to={folder.url}
+                        className="docs-nav-link"
+                        data-active={current === normalize(folder.url) ? "true" : undefined}
+                        onClick={onNavigate}
+                    >
+                        {folder.title}
+                    </Link>
+                    <button {...toggleProps} className="docs-nav-toggle" aria-label={`${folder.title}の下位ページ`}>
+                        {chevron}
+                    </button>
+                </>
+            ) : (
+                <button {...toggleProps} className="docs-nav-link">
+                    {folder.title}
+                    {chevron}
+                </button>
+            )}
+            <div id={childrenId} className="docs-nav-children" inert={!open}>
+                <NavList items={folder.children} pathname={pathname} onNavigate={onNavigate} />
+            </div>
+        </li>
+    );
 }
 
 function NavList({ items, pathname, onNavigate }: { items: NavItem[]; pathname: string; onNavigate?: () => void }) {
@@ -28,25 +95,12 @@ function NavList({ items, pathname, onNavigate }: { items: NavItem[]; pathname: 
 
                 if (item.type === "folder") {
                     return (
-                        <li key={`folder-${item.title}-${idx}`}>
-                            {item.url ? (
-                                <Link
-                                    to={item.url}
-                                    className="docs-nav-link"
-                                    data-active={current === normalize(item.url) ? "true" : undefined}
-                                    onClick={onNavigate}
-                                >
-                                    {item.title}
-                                </Link>
-                            ) : (
-                                <span className="docs-nav-separator">{item.title}</span>
-                            )}
-                            {item.children.length > 0 && (
-                                <div className="docs-nav-children">
-                                    <NavList items={item.children} pathname={pathname} onNavigate={onNavigate} />
-                                </div>
-                            )}
-                        </li>
+                        <NavFolderItem
+                            key={`folder-${item.title}-${idx}`}
+                            folder={item}
+                            pathname={pathname}
+                            onNavigate={onNavigate}
+                        />
                     );
                 }
 
@@ -70,8 +124,17 @@ function NavList({ items, pathname, onNavigate }: { items: NavItem[]; pathname: 
 function NavFooter() {
     return (
         <div className="docs-nav-footer">
-            <a href={githubUrl} target="_blank" rel="noopener noreferrer" className="docs-nav-link">
-                GitHub
+            <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="docs-icon-link"
+                aria-label="GitHub"
+            >
+                {/* lucide has no brand icons */}
+                <svg viewBox="0 0 24 24" width={20} height={20} fill="currentColor" aria-hidden="true">
+                    <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12" />
+                </svg>
             </a>
         </div>
     );
@@ -79,7 +142,8 @@ function NavFooter() {
 
 export function DocsHeader({ onOpenSearch, onOpenMenu }: { onOpenSearch?: () => void; onOpenMenu?: () => void }) {
     return (
-        <header className="docs-header">
+        // With a menu button the sidebar takes over on wide screens, so the header is hidden there.
+        <header className="docs-header" data-has-menu={onOpenMenu ? "true" : undefined}>
             <div className="docs-header-inner">
                 <Link to={docsRoute} className="docs-brand">
                     {appName}
@@ -136,11 +200,16 @@ export function DocsShell({ nav, children }: { nav: NavItem[]; children: ReactNo
 
             <div className="docs-frame">
                 <nav className="docs-nav" aria-label="ドキュメント">
+                    <Link to={docsRoute} className="docs-brand">
+                        {appName}
+                    </Link>
                     <button type="button" className="docs-search-trigger" onClick={() => setSearchOpen(true)}>
                         <Search size={15} aria-hidden="true" />
                         <span>検索</span>
                     </button>
-                    <NavList items={nav} pathname={pathname} />
+                    <div className="docs-nav-scroll">
+                        <NavList items={nav} pathname={pathname} />
+                    </div>
                     <NavFooter />
                 </nav>
                 {children}

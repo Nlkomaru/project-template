@@ -1,0 +1,42 @@
+---
+title: トークンとフォント
+description: Panda CSS の OKLCH トークン一覧とフォント構成
+---
+
+すべてのトークンは `docs/panda.config.ts` から `--pt-*` CSS 変数として生成され、`docs/src/styles/app.css` で直接参照されます。
+
+## 色
+
+| トークン名 | CSS 変数 | OKLCH 値 | 目安 Hex | 用途 |
+| --- | --- | --- | --- | --- |
+| `bg.default` | `--pt-colors-bg-default` | `oklch(1 0 0)` | `#ffffff` | ベース背景 |
+| `bg.secondary` | `--pt-colors-bg-secondary` | `oklch(0.2137 0.0231 265.53)` | `#141924` | アクティブ項目・反転サーフェス |
+| `bg.secondaryHover` | `--pt-colors-bg-secondary-hover` | `oklch(0.2659 0.0335 266.89)` | `#1e2536` | 反転サーフェス hover |
+| `bg.plate` | `--pt-colors-bg-plate` | `oklch(0.9876 0.0017 247.84)` | `#fafbfc` | カード・サイドバー面 |
+| `bg.wash` | `--pt-colors-bg-wash` | `oklch(0.9662 0.0034 247.86)` | `#f2f4f6` | 補助背景・hover |
+| `fg.default` | `--pt-colors-fg-default` | `oklch(0 0 0)` | `#000000` | 本文テキスト |
+| `fg.secondary` | `--pt-colors-fg-secondary` | `oklch(1 0 0)` | `#ffffff` | 反転サーフェス上の文字 |
+| `fg.sub` | `--pt-colors-fg-sub` | `oklch(0.531 0.0205 253.45)` | `#646d78` | 補足テキスト・引用 |
+| `fg.faint` | `--pt-colors-fg-faint` | `oklch(0.7863 0.012 252.11)` | `#b4bac1` | 装飾記号（`「 」`・`＊`） |
+| `border.rule` | `--pt-colors-border-rule` | `oklch(0.9447 0.0052 247.88)` | `#eaedf0` | 区切り線・カード枠 |
+| `border.underline` | `--pt-colors-border-underline` | `oklch(0.8806 0.0081 253.86)` | `#d4d8dd` | 本文リンク初期下線 |
+| `accent.default` | `--pt-colors-accent-default` | `oklch(0.5771 0.2152 27.33)` | `#dc2626` | リンク sweep・フォーカス枠 |
+| `accent.bright` | `--pt-colors-accent-bright` | `oklch(0.6368 0.2078 25.33)` | `#ef4444` | 選択色・暗面上リンク sweep |
+| `accent.deep` | `--pt-colors-accent-deep` | `oklch(0.4421 0.1629 27.12)` | `#991919` | 強調アクセント |
+| `accent.soft` | `--pt-colors-accent-soft` | `oklch(0.9705 0.0129 17.38)` | `#fef2f2` | 淡いアクセント背景 |
+| `focus.halo` | `--pt-colors-focus-halo` | `oklch(0.5771 0.2152 27.33 / 0.14)` | — | フォーカスリング外輪 |
+| `focus.wash` | `--pt-colors-focus-wash` | `oklch(0.5771 0.2152 27.33 / 0.06)` | — | フォーカス時リンク背景 |
+| `selection.bg` | `--pt-colors-selection-bg` | `oklch(0.6368 0.2078 25.33 / 0.16)` | — | テキスト選択背景 |
+
+## その他
+
+
+
+- `fonts.sans` (`--pt-fonts-sans`): `'Nunito Variable', 'Zen Maru Gothic', system-ui, -apple-system, sans-serif`
+- `easings.settle` (`--pt-easings-settle`): `cubic-bezier(0.22, 0.9, 0.3, 1)`
+
+## フォント構成
+
+- **欧文**: `Nunito`（可変フォント）
+- **和文**: `Zen Maru Gothic`（Medium / Bold）
+- どちらも線の端が丸く、欧文と和文の質感が揃う組み合わせです。Fontsource の npm パッケージを `docs/src/styles/fonts.css` で読み込み、ビルド成果物に同梱して配信します。ハッシュ付きの `/assets/*` は `docs/public/_headers` で 1 年 `immutable` に設定しています。

@@ -1,0 +1,23 @@
+---
+title: デザイン方針
+description: Figma 運用ルールとライトテーマ固定方針
+---
+
+このドキュメントサイトは、`fumadocs-core` / `fumadocs-mdx` をコンテンツエンジンとして使い、UI 層は Panda CSS（`docs/panda.config.ts`）のみで構築しています。`fumadocs-ui` や Tailwind CSS に依存しないため、余計な装飾やダークモード用の未使用 CSS を含めずにライトテーマ専用のエディトリアル構成を維持できます。
+
+## Figma 運用ルール
+
+UI の変更、ページ構成の検討、コンポーネント追加、配色や余白の調整は、コード実装の前に必ず Figma 上で設計・確認します。
+
+- 正本の URL 記録先: `.agents/rules/00_project.md` の `## Design (Figma)` セクション（`README.md` にもミラー記載）
+- 対象ファイル: [project-template (Figma)](https://www.figma.com/design/O5nJcEXmjQOaNYYWRfKymA/project-template?node-id=0-1&t=1HtyRBEesFiFprTH-1)
+- Variable Collection: `Design Tokens`（モードは `Light` のみ）
+
+## ライトテーマ固定方針
+
+ダークテーマは提供しません。以下を実装の制約として維持します。
+
+- CSS にダークモード用ルールを持たない
+- テーマ切り替え UI（スイッチ）を配置しない
+- `docs/src/routes/__root.tsx` にテーマプロバイダや切り替え UI を置かない
+- `docs/panda.config.ts` の `globalCss` で `color-scheme: light` を明示する

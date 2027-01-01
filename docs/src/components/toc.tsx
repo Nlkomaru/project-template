@@ -1,23 +1,32 @@
-import { type TOCItemType, useActiveAnchor } from "fumadocs-core/toc";
+import { type TOCItemType, useActiveAnchors } from "fumadocs-core/toc";
+
+const INDENT = 12;
+const BEND = 12;
+
+const lineX = (item: TOCItemType) => 1 + Math.max(0, item.depth - 2) * INDENT;
 
 function TocList({ items }: { items: TOCItemType[] }) {
-    const active = useActiveAnchor();
+    const active = useActiveAnchors();
 
     return (
         <ul className="docs-toc-list">
-            {items.map((item) => {
-                const id = item.url.replace(/^#/, "");
-                const isActive = active === id;
-                const indent = Math.max(0, item.depth - 2) * 12;
+            {items.map((item, idx) => {
+                const x = lineX(item);
+                const prevX = lineX(items[idx - 1] ?? item);
 
                 return (
                     <li key={item.url}>
                         <a
                             href={item.url}
                             className="docs-toc-link"
-                            data-active={isActive ? "true" : undefined}
-                            style={indent > 0 ? { paddingLeft: `${14 + indent}px` } : undefined}
+                            data-active={active.includes(item.url.slice(1)) ? "true" : undefined}
+                            style={{ paddingLeft: x + 13 }}
                         >
+                            {/* Each row draws its own stretch of the line, bending where the heading depth changes. */}
+                            <svg className="docs-toc-line" aria-hidden="true">
+                                <line x1={prevX} y1={0} x2={x} y2={BEND} />
+                                <line x1={x} y1={BEND} x2={x} y2="100%" />
+                            </svg>
                             {item.title}
                         </a>
                     </li>
