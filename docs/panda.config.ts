@@ -77,7 +77,7 @@ export default defineConfig({
                     },
                 },
                 fonts: {
-                    sans: { value: "'Outfit Rounded', 'GenJyuuGothicLP', system-ui, -apple-system, sans-serif" },
+                    sans: { value: "'Outfit Rounded', 'GenJyuuGothicP', system-ui, -apple-system, sans-serif" },
                     mono: { value: "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" },
                 },
                 easings: {

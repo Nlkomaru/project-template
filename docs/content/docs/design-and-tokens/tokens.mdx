@@ -33,11 +33,11 @@ description: Panda CSS の OKLCH トークン一覧とフォント構成
 
 
 
-- `fonts.sans` (`--pt-fonts-sans`): `'Outfit Rounded', 'GenJyuuGothicLP', system-ui, -apple-system, sans-serif`
+- `fonts.sans` (`--pt-fonts-sans`): `'Outfit Rounded', 'GenJyuuGothicP', system-ui, -apple-system, sans-serif`
 - `easings.settle` (`--pt-easings-settle`): `cubic-bezier(0.22, 0.9, 0.3, 1)`
 
 ## フォント構成
 
 - **欧文**: `Outfit Rounded`（Medium / Bold）。`Outfit` の角を丸めた自作の派生フォントで、`docs/src/assets/fonts/outfit-rounded/build.py` で生成します。
-- **和文**: `GenJyuuGothicLP`（源柔ゴシック、Medium / Bold）
+- **和文**: `GenJyuuGothicP`（源柔ゴシック、Medium / Bold）
 - どちらも線の端が丸く、欧文と和文の質感が揃う組み合わせです。`docs/src/assets/fonts/` のファイルを `docs/src/styles/fonts.css` で読み込み、ビルド成果物に同梱して配信します。ハッシュ付きの `/assets/*` は `docs/public/_headers` で 1 年 `immutable` に設定しています。

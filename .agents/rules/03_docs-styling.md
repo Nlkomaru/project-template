@@ -47,7 +47,7 @@
 
 ## フォント
 
-- 欧文: `Outfit Rounded`、和文: `GenJyuuGothicLP`（ともに Medium / Bold）
+- 欧文: `Outfit Rounded`、和文: `GenJyuuGothicP`（ともに Medium / Bold）
 - `docs/src/assets/fonts/` のファイルを `docs/src/styles/fonts.css` で読み込んで同梱する。`LICENSE.txt` を消さない。
 - `Outfit Rounded` は `outfit-rounded/build.py` の生成物なので、直接編集せずスクリプトを直して再生成する。
 - 外部のフォント CDN は使わない。
