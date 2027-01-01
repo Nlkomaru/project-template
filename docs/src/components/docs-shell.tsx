@@ -7,7 +7,6 @@ import { Modal } from "@/components/modal";
 import { SearchDialog } from "@/components/search";
 import type { NavFolder, NavItem } from "@/lib/docs-index";
 import { appName, docsRoute, githubUrl } from "@/lib/shared";
-import { startTitleTransition } from "@/lib/title-transition";
 
 function normalize(path: string): string {
     if (path === "/") return "/";
@@ -35,16 +34,8 @@ function NavLink({
     onNavigate?: () => void;
 }) {
     return (
-        <Link
-            to={url}
-            className="docs-nav-link"
-            data-active={active ? "true" : undefined}
-            onClick={(event) => {
-                if (!active) startTitleTransition(event.currentTarget, url);
-                onNavigate?.();
-            }}
-        >
-            <span data-title>{title}</span>
+        <Link to={url} className="docs-nav-link" data-active={active ? "true" : undefined} onClick={onNavigate}>
+            {title}
         </Link>
     );
 }

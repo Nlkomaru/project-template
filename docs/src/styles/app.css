@@ -506,7 +506,6 @@ html:has(.docs-modal[open]) {
 }
 
 .docs-title {
-    width: fit-content;
     font-size: clamp(1.85rem, 3.2vw, 2.35rem);
     font-weight: 700;
     letter-spacing: -0.02em;
@@ -1091,8 +1090,8 @@ html:has(.docs-modal[open]) {
 }
 
 /* ---- Page transitions ---- */
-/* Links under a captured element ignore clicks until the transition ends. Only the active navigation item,
-   the clicked title and the page heading are captured; the page content fades in with a plain animation. */
+/* Links under a captured element ignore clicks until the transition ends. Only the active navigation item is captured,
+   and the page content fades in with a plain animation. */
 :root {
     view-transition-name: none;
 }
@@ -1108,30 +1107,6 @@ html:has(.docs-modal[open]) {
 ::view-transition-group(docs-nav-active) {
     animation-duration: 420ms;
     animation-timing-function: var(--pt-easings-settle);
-}
-
-.docs-title,
-[data-title] {
-    view-transition-class: docs-title;
-}
-
-::view-transition-group(*.docs-title) {
-    animation-duration: 650ms;
-    animation-timing-function: var(--pt-easings-settle);
-}
-
-::view-transition-old(*.docs-title) {
-    display: none;
-}
-
-::view-transition-new(*.docs-title) {
-    width: auto;
-    height: 100%;
-    animation: none;
-}
-
-::view-transition-new(*.docs-title):only-child {
-    animation: docs-enter 420ms ease backwards;
 }
 
 .docs-enter {

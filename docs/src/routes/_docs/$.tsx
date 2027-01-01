@@ -1,13 +1,12 @@
 import { createFileRoute, Link, notFound, useHydrated } from "@tanstack/react-router";
 import { AnchorProvider } from "fumadocs-core/toc";
-import { Fragment, Suspense, use, useLayoutEffect, useState } from "react";
+import { Fragment, Suspense, use, useState } from "react";
 
 import { useMDXComponents } from "@/components/mdx";
 import { DesktopToc, MobileToc } from "@/components/toc";
 import { type DocsIndexPage, type DocsPagerLink, loadDocsIndex } from "@/lib/docs-index";
 import { appName } from "@/lib/shared";
 import { docs } from "@/lib/source";
-import { endTitleTransition, startTitleTransition, titleTransitionName } from "@/lib/title-transition";
 
 export const Route = createFileRoute("/_docs/$")({
     component: Page,
@@ -41,16 +40,9 @@ function Phrases({ phrases }: { phrases: string[] }) {
 
 function PagerLink({ page, hint, align }: { page: DocsPagerLink; hint: string; align?: "end" }) {
     return (
-        <Link
-            to={page.url}
-            className="docs-pager-link"
-            data-align={align}
-            onClick={(event) => startTitleTransition(event.currentTarget, page.url)}
-        >
+        <Link to={page.url} className="docs-pager-link" data-align={align}>
             <span className="docs-pager-hint">{hint}</span>
-            <span className="docs-pager-title" data-title>
-                {page.title}
-            </span>
+            <span className="docs-pager-title">{page.title}</span>
         </Link>
     );
 }
@@ -59,7 +51,6 @@ function Content({ info }: { info: DocsIndexPage }) {
     // Captured on mount: false for the server-rendered first page, true for every page navigated to.
     const [entered] = useState(useHydrated());
     const enterClass = entered ? " docs-enter" : "";
-    useLayoutEffect(endTitleTransition, []);
     const page = docs.getPage(info.path);
     if (!page) throw new Error(`unknown page: ${info.path}`);
 
@@ -71,7 +62,7 @@ function Content({ info }: { info: DocsIndexPage }) {
             <main className={`docs-main${enterClass}`}>
                 <article>
                     <header className="docs-article-header">
-                        <h1 className="docs-title" style={{ viewTransitionName: titleTransitionName(info.url) }}>
+                        <h1 className="docs-title">
                             <Phrases phrases={info.titlePhrases} />
                         </h1>
                         {info.description && (
