@@ -73,6 +73,7 @@ export default defineConfig({
                     },
                     selection: {
                         bg: { value: "oklch(0.6368 0.2078 25.33 / 0.28)" },
+                        onSecondary: { value: "oklch(0.6368 0.2078 25.33 / 0.45)" },
                     },
                 },
                 fonts: {

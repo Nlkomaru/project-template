@@ -177,7 +177,7 @@
     padding: 9px 14px;
     margin-bottom: 16px;
     border: 0;
-    border-radius: var(--pt-radii-md);
+    border-radius: var(--pt-radii-xl);
     corner-shape: squircle;
     background-color: var(--pt-colors-bg-wash);
     color: var(--pt-colors-fg-sub);
@@ -208,7 +208,7 @@
 .docs-nav-link {
     display: block;
     padding: 9px 14px;
-    border-radius: var(--pt-radii-md);
+    border-radius: var(--pt-radii-xl);
     corner-shape: squircle;
     font-size: 0.9rem;
     line-height: 1.45;
@@ -268,7 +268,7 @@
     height: 39px;
     padding: 0;
     border: 0;
-    border-radius: var(--pt-radii-md);
+    border-radius: var(--pt-radii-xl);
     corner-shape: squircle;
     background-color: transparent;
     color: var(--pt-colors-fg-sub);
@@ -1046,11 +1046,11 @@ html:has(.docs-modal[open]) {
     corner-shape: squircle;
 }
 
-/* Translucent red disappears on dark surfaces */
+/* The default selection is too faint on dark surfaces */
 .surface-secondary::selection,
 .surface-secondary *::selection,
 .docs-nav-link[data-active="true"]::selection {
-    background-color: var(--pt-colors-accent-default);
+    background-color: var(--pt-colors-selection-on-secondary);
     color: var(--pt-colors-fg-secondary);
 }
 
