@@ -46,8 +46,9 @@ function MdxLink({ href = "", children, ...props }: ComponentProps<"a">) {
             </a>
         );
     }
+    const [path, hash] = href.split("#");
     return (
-        <Link to={href} {...props}>
+        <Link to={path} hash={hash} {...props}>
             {children}
         </Link>
     );
