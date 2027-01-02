@@ -56,6 +56,12 @@
 
 - 本文・見出し・目次は BudouX（`docs/src/lib/phrases.ts`）で文節ごとに `<wbr>` を入れ、`word-break: keep-all` で文節の途中の改行を防ぐ。分割はビルド時に行い、ブラウザへ BudouX を送らない。
 
+## 画像
+
+- PNG・JPEG・WebP・AVIF には、ビルド時に `docs/src/lib/image-placeholder.ts` が幅・高さと BlurHash のぼかしを付ける。デコードもビルド時に済ませ、ブラウザへ `blurhash` を送らない。
+- MDX では `![説明](./photo.webp)` と書く。部品では `?placeholder` 付きで import し、`docs/src/components/image.tsx` の `Image` に渡す。URL の文字列を `<img>` に直接書くと、ぼかしは付かない。
+- 透過画像には幅と高さだけを付ける（ぼかしが透けて残るため）。
+
 ## モーション・装飾
 
 - 本文リンクには `blog.nikomaru.dev` 着想の下線スイープアニメーションを適用する（イージング: `cubic-bezier(0.22, 0.9, 0.3, 1)`）。
