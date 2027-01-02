@@ -10,7 +10,10 @@ export function Image({ src, ...props }: Omit<ComponentProps<"img">, "src"> & { 
         <img
             {...image}
             {...props}
-            style={blurDataURL ? { background: `url("${blurDataURL}") center / cover` } : undefined}
+            // Some browsers draw the alt text over the preview while loading
+            style={
+                blurDataURL ? { background: `url("${blurDataURL}") center / cover`, color: "transparent" } : undefined
+            }
         />
     );
 }
