@@ -247,12 +247,18 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^6.4.0
         version: 6.4.0(@voidzero-dev/vite-plus-core@8.4.5000(@types/node@26.6.12)(jiti@2.7.0)(typescript@7.1.2)(yaml@2.9.1))
+      blurhash:
+        specifier: 2.0.5
+        version: 2.0.5
       budoux:
         specifier: 0.11.0
         version: 0.11.0
       cf:
         specifier: 1.4.0
         version: 1.4.0(@types/node@26.6.12)
+      sharp:
+        specifier: 0.35.5
+        version: 0.35.5(@types/node@26.6.12)
       typescript:
         specifier: ^7.1.2
         version: 7.1.2
@@ -1844,6 +1850,9 @@ packages:
     resolution: {integrity: sha512-Jk24mGVzPSBapc3c6BQYCfVl0utM/TSF2m45rv7N751py9N6Xyfu+gDyAXEUxxREstjLmpCgHq4ucYuQaP9BQQ==}
     engines: {node: '>=6.0.0'}
     hasBin: true
+
+  blurhash@2.0.5:
+    resolution: {integrity: sha512-cRygWd7kGBQO3VEhPiTgq4Wc43ctsM+o46urrmPOiuAe+07fzlSB9OJVdpgDL0jPqXUVQ9ht7aq7kxOeJHRK+w==}
 
   boolbase@2.0.0:
     resolution: {integrity: sha512-DkVaaQHymRhpYEYo9x1oo7Q7B0Y6KJUsjm3c9eTyFDby4MHLBTwZ6ZDWBel5zrYxj1WsZgC5oLpiz+93MluXeA==}
@@ -4410,6 +4419,8 @@ snapshots:
   bail@2.0.2: {}
 
   baseline-browser-mapping@2.11.46: {}
+
+  blurhash@2.0.5: {}
 
   boolbase@2.0.0: {}
 

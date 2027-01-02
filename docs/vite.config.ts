@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react";
 import { fumadocsMdx } from "fumadocs-mdx/vite";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
+import { imagePlaceholder } from "./src/lib/image-placeholder";
+
 const basePath = (process.env.BASE_PATH ?? "").replace(/\/+$/, "");
 
 const ignorePatterns = [
@@ -77,6 +79,7 @@ export default defineConfig({
         port: 3000,
     },
     plugins: lazyPlugins(() => [
+        imagePlaceholder(),
         fumadocsMdx(),
         tanstackStart({
             prerender: {

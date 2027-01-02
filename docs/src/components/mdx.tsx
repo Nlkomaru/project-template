@@ -3,6 +3,8 @@ import { Check, Copy } from "lucide-react";
 import type { MDXComponents } from "mdx/types";
 import { type ComponentProps, useRef, useState } from "react";
 
+import { Image } from "./image";
+
 function CodeBlock(props: ComponentProps<"pre">) {
     const preRef = useRef<HTMLPreElement>(null);
     const [copied, setCopied] = useState(false);
@@ -75,6 +77,7 @@ export function getMDXComponents(components?: MDXComponents) {
     return {
         pre: CodeBlock,
         a: MdxLink,
+        img: Image,
         Button,
         CalloutContainer,
         CalloutTitle,

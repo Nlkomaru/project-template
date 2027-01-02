@@ -37,6 +37,25 @@ title: 🔍 検索と情報表示
 ## 🔄 更新の手順
 ```
 
+## 画像
+
+画像は Markdown の書き方で置けます。読み込みが終わるまで、ビルド時に作った BlurHash のぼかしを表示します。幅と高さも自動で付くため、読み込み後に本文がずれません。
+
+![黄金角の螺旋に並べた点の図](./sample.webp)
+
+```mdx
+![画像の説明](./sample.webp)
+```
+
+独自の部品で使う場合は、`?placeholder` を付けて読み込み、`Image` に渡します。
+
+```tsx
+import { Image } from "@/components/image";
+import photo from "./photo.webp?placeholder";
+
+<Image src={photo} alt="写真の説明" />;
+```
+
 ## コードブロック
 
 ```ts
