@@ -589,7 +589,7 @@ html:has(.docs-modal[open]) {
 }
 
 /* Signature blog.nikomaru.dev URL underline sweep */
-.docs-prose a:not([data-heading-anchor]):not(:has(> img)) {
+.docs-prose a:not([data-heading-anchor]):not(:has(> img)):not(.docs-button) {
     color: var(--pt-colors-fg-default);
     text-decoration: none;
     border-bottom: 2px solid var(--pt-colors-border-underline);
@@ -605,12 +605,12 @@ html:has(.docs-modal[open]) {
         box-shadow 150ms ease;
 }
 
-.docs-prose a:not([data-heading-anchor]):not(:has(> img)):hover {
+.docs-prose a:not([data-heading-anchor]):not(:has(> img)):not(.docs-button):hover {
     border-color: transparent;
     background-size: 100% 2px;
 }
 
-.docs-prose a:not([data-heading-anchor]):not(:has(> img)):focus-visible {
+.docs-prose a:not([data-heading-anchor]):not(:has(> img)):not(.docs-button):focus-visible {
     border-radius: var(--pt-radii-sm);
     corner-shape: squircle;
     background-color: var(--pt-colors-focus-wash);
@@ -729,6 +729,29 @@ html:has(.docs-modal[open]) {
 
 .docs-prose tbody tr:nth-child(even) code {
     background-color: var(--pt-colors-bg-default);
+}
+
+/* Solid pill for the main action of a page or a table row */
+.docs-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    min-height: 2.1rem;
+    padding: 0.25rem 1.1rem;
+    border-radius: var(--pt-radii-full);
+    background-color: var(--pt-colors-accent-default);
+    color: var(--pt-colors-bg-default);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+}
+
+.docs-button:hover {
+    background-color: var(--pt-colors-accent-deep);
 }
 
 /* Images */
@@ -1126,7 +1149,7 @@ html:has(.docs-modal[open]) {
         animation: none !important;
     }
 
-    .docs-prose a:not([data-heading-anchor]):not(:has(> img)),
+    .docs-prose a:not([data-heading-anchor]):not(:has(> img)):not(.docs-button),
     .docs-pager-title,
     .docs-nav-link,
     .docs-toc-link,
@@ -1137,6 +1160,7 @@ html:has(.docs-modal[open]) {
     .docs-header-action,
     .docs-search-trigger,
     .docs-code-copy,
+    .docs-button,
     .docs-search-item {
         transition: none;
     }

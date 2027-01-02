@@ -81,6 +81,7 @@
 
 ### 角丸 (`corner-shape: squircle`)
 
-- カード・ボタン・ナビ項目・コードブロック・ダイアログ・`.surface-secondary` 等の矩形 UI には `corner-shape: squircle` を適用する（未対応ブラウザは `border-radius` にフォールバックする）。
-- 角丸の値は `radii` トークン（`var(--pt-radii-sm | md | lg | xl)`）を使い、px を直書きしない。
-- 真円要素（`border-radius: 50%`・ドット・ステップの丸バッジ等）には適用しない。
+- カード・ナビ項目・コードブロック・ダイアログ・`.surface-secondary` 等の矩形 UI には `corner-shape: squircle` を適用する（未対応ブラウザは `border-radius` にフォールバックする）。
+- 角丸の値は `radii` トークン（`var(--pt-radii-sm | md | lg | xl | full)`）を使い、px を直書きしない。
+- 真円要素（`border-radius: 50%`・ドット・ステップの丸バッジ等）と、`radii.full` の丸型ボタンには適用しない。
+- 主な操作のボタンは `.docs-button`（MDX では `<Button href>`）を使う。通常の移動は本文リンクにする。

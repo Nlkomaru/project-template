@@ -54,6 +54,11 @@ function MdxLink({ href = "", children, ...props }: ComponentProps<"a">) {
     );
 }
 
+/** A link styled as a solid pill, for the main action of a page. */
+function Button(props: ComponentProps<"a">) {
+    return <MdxLink {...props} className="docs-button" />;
+}
+
 function CalloutContainer({ children }: ComponentProps<"div">) {
     return <aside className="docs-callout">{children}</aside>;
 }
@@ -70,6 +75,7 @@ export function getMDXComponents(components?: MDXComponents) {
     return {
         pre: CodeBlock,
         a: MdxLink,
+        Button,
         CalloutContainer,
         CalloutTitle,
         CalloutDescription,
