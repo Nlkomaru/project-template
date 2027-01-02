@@ -9,6 +9,18 @@ description: 本文リンク・引用・コードブロック・角丸の表示�
 
 ホバーまたはキーボードフォーカスを当てると、下線が `--pt-colors-border-underline` から左端起点の `--pt-colors-accent-default` へ `320ms var(--pt-easings-settle)` で滑らかに切り替わります。[セットアップ](/getting-started/) や [CI とプレビュー](/ci-and-preview/)、[Figma ファイル](https://www.figma.com/design/O5nJcEXmjQOaNYYWRfKymA/project-template?node-id=0-1&t=1HtyRBEesFiFprTH-1) の各リンクで確認できます。`prefers-reduced-motion: reduce` 環境ではアニメーションが無効になります。
 
+## ボタン
+
+ページの主な操作には、赤い丸型のボタンを使います。通常の移動には本文リンクを使ってください。
+
+<Button href="/getting-started/">セットアップを始める</Button>
+
+```mdx
+<Button href="/getting-started/">セットアップを始める</Button>
+```
+
+ダウンロードなど、独自の部品から使う場合は `docs-button` クラスを付けます。アイコンも並べられます。
+
 ## 引用 (`「 」` コーナーブラケット)
 
 > デザイントークンを Panda CSS に集約し、レイアウト・配色・モーションを一貫してライトテーマへ最適化します。
@@ -39,7 +51,7 @@ export const tokens = {
 
 ドキュメント全体のホイールスクロールには [`lenis`](https://lenis.darkroom.engineering/) を導入しています（`docs/src/components/smooth-scroll.tsx`）。`prefers-reduced-motion: reduce` 環境では自動無効化され、検索ダイアログは `prevent` でネイティブスクロールを維持します。コードブロックや表は `allowNestedScroll` により横方向だけを内部でスクロールし、縦方向のホイールはページ全体に渡します。独自の内部スクロール要素を追加する場合は `data-lenis-prevent` 属性を付与してください。
 
-カード・ボタン・ナビゲーション項目・コードブロック・ダイアログなどの矩形 UI には CSS `corner-shape: squircle`（スーパー楕円角丸）をプログレッシブエンハンスメントとして適用しています。真円要素（ドットなど）には適用せず、未対応ブラウザでは通常の `border-radius` にフォールバックします。
+カード・ナビゲーション項目・コードブロック・ダイアログなどの矩形 UI には CSS `corner-shape: squircle`（スーパー楕円角丸）をプログレッシブエンハンスメントとして適用しています。真円要素（ドットなど）と丸型のボタンには適用せず、未対応ブラウザでは通常の `border-radius` にフォールバックします。
 
 <div className="corner-compare-grid">
     <div className="corner-sample corner-sample-round">

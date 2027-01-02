@@ -88,6 +88,7 @@ export default defineConfig({
                     md: { value: "10px" },
                     lg: { value: "14px" },
                     xl: { value: "20px" },
+                    full: { value: "9999px" },
                 },
             },
         },
